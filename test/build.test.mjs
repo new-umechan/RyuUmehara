@@ -45,6 +45,7 @@ test('public routes, Thoughts graph, links and media are rebuilt from the snapsh
   assert.match(await get('static/home-scroll.css'), /data-gpu-pending/);
   const siteCSS = await get('static/site.css');
   assert.match(siteCSS, /flex-direction:column/);
+  assert.match(siteCSS, /--sans:"Hiragino Sans"/);
   assert.match(siteCSS, /\.article-reactions button\{[^}]*\bcolor:var\(--accent\)/);
   assert.match(await get('static/home-motion.js'), /pointerBox/);
   assert.match(await get('static/home-wave-vector.js'), /pointerBox/);

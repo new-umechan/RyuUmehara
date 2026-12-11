@@ -7,7 +7,7 @@ button,input,textarea{font:inherit;color:inherit}button,input:not([type=checkbox
 
 /* A1 reading view: site identity is independent of article typography.
    Try installed Japanese sans faces before the browser's generic fallback. */
-:root{--paper:#f2eeee;--ink:#443232;--soft:#6e5b5b;--line:#d8cece;--accent:#e37878;--green:#974545;--wash:#ece5e5;--sans:"Zen Kaku Gothic New","Yu Gothic",YuGothic,"Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}
+:root{--paper:#f2eeee;--ink:#443232;--soft:#6e5b5b;--line:#d8cece;--accent:#e37878;--green:#974545;--wash:#ece5e5;--sans:"Hiragino Sans","Hiragino Kaku Gothic ProN","Zen Kaku Gothic New","Yu Gothic",YuGothic,"Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}
 .site-header{align-items:center;border:0;padding-block:clamp(1.5rem,5vw,4rem)}
 ::selection{background:var(--accent);color:var(--paper)}
 /* Text near the pointer shares the same size and Accent as the ru mark. */

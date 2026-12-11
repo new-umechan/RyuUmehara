@@ -18,12 +18,9 @@ function layout(title, current, body, local, modules = [], math = false, { asset
   const header = `<${headerTag} class="shell site-header${home ? ' home-mobile-header' : ''}"><a class="brand" href="/" aria-label="${esc(local.title)} — ホーム"><span class="site-ru-mask" aria-hidden="true"></span>${home ? '<span class="home-mobile-ru-flight" aria-hidden="true"></span>' : ''}</a>
 <nav aria-label="メイン" data-no-click-ink>${navigation.map(([url, name]) => `<a href="${url}"${current === url ? ' aria-current="page"' : ''}><span data-nav-label>${name}</span></a>`).join('')}</nav></${headerTag}>`;
   const top = home ? `<header class="home-top">${hero}${header}</header>` : header;
-  // Request the reading fonts before CSS font matching to shorten the fallback window.
-  const preload = current === '/articles/' ? ['zen-kaku-gothic-new-latin-regular.woff2', 'zen-kaku-gothic-new-regular.woff2']
-    .map(file => `<link rel="preload" as="font" type="font/woff2" crossorigin href="${esc(assetBase)}/${file}">`).join('') : '';
   return `<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title === 'Home' ? local.title : `${title} — ${local.title}`)}</title>${preload}<link rel="icon" type="image/svg+xml" href="${esc(assetBase)}/${esc(favicon)}"><link rel="stylesheet" href="${esc(assetBase)}/site.css">${math ? `<link rel="stylesheet" href="${esc(assetBase)}/katex.css">` : ''}
+<title>${esc(title === 'Home' ? local.title : `${title} — ${local.title}`)}</title><link rel="icon" type="image/svg+xml" href="${esc(assetBase)}/${esc(favicon)}"><link rel="stylesheet" href="${esc(assetBase)}/site.css">${math ? `<link rel="stylesheet" href="${esc(assetBase)}/katex.css">` : ''}
 ${home ? '<link rel="stylesheet" href="/static/home-scroll.css">' : ''}${styles.map(url => `<link rel="stylesheet" href="${esc(url)}">`).join('')}${[...modules, 'ru-hover', 'click-ink'].map(module => `${assetBase}/${module}.js`).concat(scripts).map(url => `<script type="module" src="${esc(url)}"></script>`).join('')}
 </head><body${home ? ' class="scroll-lab site-home" data-handoff="figma"' : ''}><a class="skip" href="#main">本文へ</a>${top}
 <main class="shell" id="main">${body}</main><footer class="shell site-footer"><span>(c)${new Date().getFullYear()} ${esc(local.title === 'Ryu Umehara' ? 'umehara' : local.title)}</span><div class="footer-links">${socialLinks(local.social)}</div></footer></body></html>`;
