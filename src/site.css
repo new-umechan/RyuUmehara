@@ -150,10 +150,14 @@ main.shell:has(.blog-title){padding-bottom:76px}
 @media(width > 48rem) and (min-height:58rem){.blog-preview:not([hidden]){--preview-lines:8;--preview-tail-lines:5}}
 
 .article-cover{position:relative;isolation:isolate;min-height:clamp(240px,32vw,412px);padding-top:20px}
+/* A4: the date sits at the same height in public and authoring covers. */
+.article-cover:has(>.article-cover-meta){display:flex;flex-direction:column;padding-block-end:clamp(24px,6.56vw,84px)}
+.article-cover[data-title-lines="1"]:has(>.article-cover-meta){padding-block-end:12px}
+.article-cover[data-title-lines="2"]:has(>.article-cover-meta){padding-block-end:18px}
 .article-cover .doc-title{--descender-space:.24em;font:400 clamp(1.9rem,4.1vw,3.25rem)/1.1 var(--sans);padding-block-end:var(--descender-space);margin-block-end:calc(1.1rem - var(--descender-space))}
 .article-cover .doc-title span{background:none;padding:0;margin:0}
-.article-cover .doc-title:has(+ .article-cover-date, ~ .article-cover-meta){margin-block-end:calc(.5rem - var(--descender-space))}
-.article-cover-meta{display:grid;grid-template-columns:114px minmax(0,max-content);align-items:center}
+.article-cover .doc-title:has(~ .article-cover-meta){margin-block-end:calc(.5rem - var(--descender-space))}
+.article-cover-meta{display:grid;grid-template-columns:114px minmax(0,max-content);align-items:center;min-block-size:40px;margin-block-start:auto}
 .article-cover-date{display:block;color:var(--soft);font:400 .85rem/1.5 var(--sans);font-variant-numeric:tabular-nums}
 .article-cover-art{position:absolute;z-index:-1;width:min(80%,446px);height:auto;right:clamp(-105px,calc(660px - 64vw),0px);top:clamp(105px,10.2vw,132px);pointer-events:none}
 @media(max-width:56rem){.article-cover-art{right:0;top:auto;bottom:0}}

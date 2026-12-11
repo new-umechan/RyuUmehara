@@ -94,7 +94,7 @@ test('public routes, Thoughts graph, links and media are rebuilt from the snapsh
   const rendered = await get('doc/' + article + '/index.html');
   assert.match(rendered, /<span data-nav-label>Thoughts<\/span>/);
   assert.doesNotMatch(rendered, /micrographic-hover\.js/);
-  assert.match(rendered, /<\/h1><time class="article-cover-date" datetime="2026-12-07">2026\.12\.07<\/time><\/header>/);
+  assert.match(rendered, /<\/h1><div class="article-cover-meta"><div><time class="article-cover-date" datetime="2026-12-07">2026\.12\.07<\/time><\/div><\/div><\/header>/);
   assert.match(rendered, /id="reading-body" class="prose" data-no-click-ink/);
   assert.ok(rendered.includes(`data-discussion-term="${article}"`));
   assert.match(rendered, /<div class="article-reactions"><button[^>]+data-discussion-toggle[^>]*>[\s\S]*?<span data-heart-count>—<\/span><\/button>\s*<button[^>]+data-share/);
