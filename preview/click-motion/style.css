@@ -1,0 +1,88 @@
+@property --lab-radius {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+.comparison { width: min(calc(100% - 2rem), 66rem); margin: 38px auto 64px; }
+.back { color: var(--soft); font-size: .83rem; text-decoration: none; }
+.back:hover { text-decoration: underline; }
+.comparison-header h1 {
+  margin: 36px 0 8px;
+  font-size: clamp(1.65rem, 4vw, 2.45rem);
+  line-height: 1.4;
+  font-weight: 500;
+}
+.comparison-header p, .hint, .description { color: var(--soft); }
+.comparison-header p { margin: 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.controls button { background: transparent; color: var(--ink); padding: 7px 14px; }
+.controls button:first-child, .controls [aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.hint { margin: 8px 0 25px; font-size: .84rem; }
+.samples { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 22px 18px; }
+.variant { min-width: 0; }
+.variant h2 { font-size: 1rem; line-height: 1.4; font-weight: 500; margin: 0 0 3px; }
+.description { font-size: .82rem; margin: 0 0 8px; }
+.sample {
+  --inside: var(--accent);
+  --fill: transparent;
+  --border: 0px solid transparent;
+  display: block;
+  width: 100%;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 174px;
+  padding: 18px clamp(10px,2vw,24px);
+  text-align: start;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+}
+.variant[data-variant="A"] .sample { --border: 2px solid rgb(227 120 120 / .32); }
+.variant[data-variant="B"] .sample { --border: 1px solid rgb(227 120 120 / .26); }
+.variant[data-variant="C"] .sample { --fill: rgb(68 50 50 / .08); }
+.variant[data-variant="D"] .sample { --fill: var(--ink); --inside: var(--paper); }
+.sample .sample-content { position: relative; pointer-events: none; }
+.sample-name {
+  display: block;
+  font: 500 clamp(1.16rem,2.1vw,1.65rem)/1.4 "Home Mono", "JetBrains Mono", ui-monospace, monospace;
+}
+.sample-line { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; display: flex; align-items: baseline; gap: 10px; font-size: .85rem; }
+.sample-date { --outside: var(--soft); color: var(--soft); font: .68rem/1.4 ui-monospace, monospace; }
+.sample-disc {
+  display: none;
+  position: absolute;
+  box-sizing: border-box;
+  left: var(--lab-x);
+  top: var(--lab-y);
+  width: calc(var(--lab-radius) * 2);
+  height: calc(var(--lab-radius) * 2);
+  transform: translate(-50%, -50%);
+  border: var(--border);
+  border-radius: 50%;
+  background: var(--fill);
+  pointer-events: none;
+}
+.sample[data-playing] .sample-disc { display: block; }
+.sample[data-playing] [data-clip] {
+  color: transparent;
+  background: radial-gradient(circle var(--lab-radius) at var(--lab-x) var(--lab-y),
+    var(--inside) max(0px,calc(var(--lab-radius) - .5px)), var(--outside,var(--ink)) var(--lab-radius)) border-box;
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+.sample[data-held] { --lab-radius: 64px; }
+@font-face {
+  font-family: "Home Mono";
+  src: url("/static/jetbrains-mono-medium.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@media(max-width:53rem) { .samples { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width:34rem) { .samples { grid-template-columns: minmax(0,1fr); } }
+@media(forced-colors:active) {
+  .sample[data-playing] [data-clip] { color: ButtonText; background: none; }
+  .sample[data-playing] .sample-disc { display: none; }
+}

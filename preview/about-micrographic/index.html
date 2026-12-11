@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Aboutのマイクログラフィックを比べる</title>
+<link rel="stylesheet" href="/static/site.css">
+<link rel="stylesheet" href="/_preview/about-micrographic/style.css">
+<script type="module" src="/_preview/about-micrographic/play.js"></script>
+</head>
+<body>
+<main class="micro-comparison">
+  <header>
+    <a href="/about/">← Aboutに戻る</a>
+    <h1>Aboutのマイクログラフィック</h1>
+    <p data-micro-description>HomeとThoughtsに共通する、閉じた輪郭・線の密度差・内側の抜けを使って比較します。</p>
+    <a href="?view=placement" data-placement-link>位置と大きさの比較へ →</a>
+    <nav class="micro-controls" data-placement-controls aria-label="図柄の切り替え" hidden>
+      <a href="?view=placement&amp;shape=B" data-shape-link>B｜片側に寄る輪</a>
+      <a href="?view=placement&amp;shape=C" data-shape-link>C｜折り返す輪</a>
+      <a href="?view=placement&amp;shape=D" data-shape-link>D｜ねじれる輪</a>
+      <a href="?view=b14" data-b14-link>B1-4の調整 →</a>
+      <a href="./">形の比較に戻る</a>
+    </nav>
+    <a href="?view=placement&amp;shape=B#B1-4" data-b14-back hidden>← Bの位置・サイズ比較に戻る</a>
+    <a href="?view=scale" data-scale-link hidden>さらに大きい案を比べる →</a>
+    <a href="?view=b14" data-scale-back hidden>← B1-4の位置・サイズ調整に戻る</a>
+    <a href="?view=adjust" data-adjust-link>採用版の位置を調整する →</a>
+  </header>
+  <section class="micro-adjust-controls" data-adjust-controls aria-label="図柄の位置" hidden>
+    <label for="micro-y">高さ <output for="micro-y" data-value-y>0px</output></label>
+    <input id="micro-y" type="range" min="-96" max="96" step="1" value="0" aria-describedby="micro-y-hint">
+    <small id="micro-y-hint">左で上へ、右で下へ</small>
+    <label for="micro-x">横位置 <output for="micro-x" data-value-x>0px</output></label>
+    <input id="micro-x" type="range" min="-96" max="96" step="1" value="0" aria-describedby="micro-x-hint">
+    <small id="micro-x-hint">左で左へ、右で右へ</small>
+    <div class="micro-adjust-actions"><button type="button" data-copy-adjust>調整リンクをコピー</button><button type="button" data-reset-adjust>元に戻す</button><span role="status" data-adjust-status></span></div>
+  </section>
+  <div class="micro-samples" data-micro-samples></div>
+  <noscript>比較にはJavaScriptが必要です。</noscript>
+</main>
+</body>
+</html>

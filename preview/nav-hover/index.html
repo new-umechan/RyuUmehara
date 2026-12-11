@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>ナビの下線を比べる — Ryu Umehara</title>
+  <link rel="stylesheet" href="/static/site.css">
+  <link rel="stylesheet" href="/_preview/click-motion/style.css">
+  <link rel="stylesheet" href="/_preview/nav-hover/style.css">
+  <script type="module" src="/_preview/nav-hover/play.js"></script>
+</head>
+<body>
+  <main class="comparison">
+    <header class="comparison-header">
+      <a href="/" class="back">← サイトに戻る</a>　<a href="/_preview/click-motion/" class="back">クリック演出の比較 →</a>
+      <h1>ナビの下線を比べる</h1>
+      <p>線は同じAccent色・1.5px。描き始める位置だけが違う4案。</p>
+    </header>
+    <div class="controls">
+      <button type="button" data-replay>一斉再生</button>
+      <button type="button" data-half-toggle aria-pressed="false">途中で止める</button>
+    </div>
+    <p class="hint" id="hint">Thoughts・Works・Aboutにカーソルを乗せて比較。タップでも試せます。</p>
+    <div class="samples nav-samples" data-samples></div>
+    <noscript>比較の再生にはJavaScriptが必要です。</noscript>
+    <template id="sample">
+      <section class="variant">
+        <h2></h2>
+        <p class="description"></p>
+        <div class="nav-specimen">
+          <span class="specimen-mark" aria-hidden="true"></span>
+          <nav aria-describedby="hint">
+            <button type="button" class="specimen-link"><span>Thoughts</span></button>
+            <button type="button" class="specimen-link"><span>Works</span></button>
+            <button type="button" class="specimen-link"><span>About</span></button>
+          </nav>
+        </div>
+      </section>
+    </template>
+  </main>
+</body>
+</html>

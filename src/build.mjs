@@ -1,0 +1,87 @@
+import { lstat, mkdir, mkdtemp, readFile, readdir, realpath, rename, rm, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parseArgs } from 'node:util';
+import { publicAsset, publicAssetNames } from './public-assets.mjs';
+import { imageType, isPublicDocument } from './public-paths.mjs';
+import { makeLibrary } from './render.mjs';
+import { documentPage, page, pagePaths } from './pages.mjs';
+import { aboutArt } from './about-art.mjs';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const source = name => path.join(root, 'src', name);
+const inside = (parent, child) => {
+  const relative = path.relative(parent, child);
+  return !relative || (!path.isAbsolute(relative) && relative !== '..' && !relative.startsWith('..' + path.sep));
+};
+const groups = ['articles', 'notes', 'assets'];
+const contentPolicy = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'";
+
+async function readSnapshot(input) {
+  const target = path.resolve(input);
+  const snapshot = await realpath(target);
+  if (path.basename(snapshot) !== 'snapshot' || (await lstat(target)).isSymbolicLink()) {
+    throw new Error('chisen が出力した snapshot ディレクトリを指定してください。');
+  }
+  const top = await readdir(snapshot, { withFileTypes: true });
+  if (top.length !== 1 || top[0].name !== 'publish' || !top[0].isDirectory()) {
+    throw new Error('snapshot 直下には publish ディレクトリのみが必要です。');
+  }
+  const publish = path.join(snapshot, 'publish');
+  const sections = await readdir(publish, { withFileTypes: true });
+  if (sections.some(entry => !groups.includes(entry.name) || !entry.isDirectory())) {
+    throw new Error('snapshot/publish の内容が chisen の書き出し形式と異なります。');
+  }
+  const files = new Map();
+  async function scan(directory, prefix) {
+    const entries = await readdir(directory, { withFileTypes: true });
+    for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+      if (entry.name.startsWith('.')) continue;
+      const disk = path.join(directory, entry.name);
+      const id = prefix + '/' + entry.name;
+      if (entry.isSymbolicLink()) throw new Error(`snapshot にシンボリックリンクが含まれています: ${id}`);
+      if (entry.isDirectory()) await scan(disk, id);
+      else if (entry.isFile() && (isPublicDocument(id) || (id.startsWith('publish/assets/') && imageType(id)))) {
+        files.set(id, await readFile(disk));
+      }
+    }
+  }
+  for (const entry of sections) await scan(path.join(publish, entry.name), 'publish/' + entry.name);
+  return files;
+}
+
+export async function buildSite({ snapshot, empty = false, output = path.join(root, 'dist'), config } = {}) {
+  if (Boolean(snapshot) === empty) throw new Error('--snapshot <chisen の出力先> または --empty を指定してください。');
+  const destination = path.resolve(output);
+  if (snapshot && (inside(destination, await realpath(snapshot)) || inside(await realpath(snapshot), destination))) {
+    throw new Error('snapshot と公開出力のディレクトリは分けてください。');
+  }
+  const files = empty ? new Map() : await readSnapshot(snapshot);
+  const library = makeLibrary(files.keys(), [...files].filter(([id]) => isPublicDocument(id)).map(([id, bytes]) => [id, bytes.toString('utf8')]));
+  const view = config ?? JSON.parse(await readFile(source('content/site.json'), 'utf8'));
+  await mkdir(path.dirname(destination), { recursive: true });
+  const stage = await mkdtemp(path.join(path.dirname(destination), '.dist-'));
+  async function put(name, bytes) {
+    const file = path.join(stage, name);
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, bytes);
+  }
+  try {
+    for (const url of pagePaths) await put(url.slice(1) + 'index.html', page(url, library, view));
+    for (const doc of library.docs.values()) await put(`doc/${doc.id}/index.html`, await documentPage(doc, library, view));
+    for (const [id, bytes] of files) if (!isPublicDocument(id)) await put(`media/${id}`, bytes);
+    for (const name of publicAssetNames) await put(`static/${name}`, await publicAsset(name));
+    await put('static/about-title-graphic.svg', aboutArt());
+    await put('_headers', `/*\n  Content-Security-Policy: ${contentPolicy}\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: same-origin\n`);
+    await rm(destination, { recursive: true, force: true });
+    await rename(stage, destination);
+    return destination;
+  } finally {
+    await rm(stage, { recursive: true, force: true });
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const { values } = parseArgs({ options: { snapshot: { type: 'string' }, empty: { type: 'boolean' } } });
+  console.log(await buildSite(values));
+}

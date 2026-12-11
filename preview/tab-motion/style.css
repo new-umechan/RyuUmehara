@@ -1,0 +1,42 @@
+.lab{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);margin:0;background:#f2eeee;color:#443232;font:14px/1.5 system-ui,"Hiragino Sans",sans-serif}
+.lab-toolbar{display:grid;gap:8px;padding:12px clamp(14px,3vw,40px);border-bottom:1px solid #d8cece;background:#faf7f7}
+.lab-toolbar h1{margin:0;font-size:16px;font-weight:650}
+.lab-toolbar h1 span{margin-inline-start:8px;color:#6e5b5b;font:12px ui-monospace,monospace;white-space:nowrap}
+.lab-controls,.lab-group{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.lab-controls{gap:7px 18px}
+.lab-group label{margin-inline-start:4px;white-space:nowrap}
+.lab-group button{font:inherit;color:inherit;border:1px solid #d8cece;border-radius:4px;padding:5px 9px;background:transparent;cursor:pointer}
+.lab-group button[aria-pressed="true"]{color:#fff;background:#443232;border-color:#443232}
+.lab-group button:disabled{opacity:.5;cursor:default}
+.lab-toolbar :focus-visible{outline:2px solid #974545;outline-offset:2px}
+.lab-original{color:#6e5b5b;white-space:nowrap}
+.lab-hint{margin:0;color:#6e5b5b;font-size:12px}
+.lab-frame{display:block;border:0;width:100%;height:100%;background:#f2eeee}
+
+/* In the embedded site, replace only the selected outlines and their gaps. */
+[data-tab-lab]:not([data-tab-lab="current"]) [data-works] .works-filters button[aria-pressed="true"]::before,
+[data-tab-lab]:not([data-tab-lab="current"]) [data-works] .works-filters button[aria-pressed="true"]::after{content:none}
+[data-tab-lab]:not([data-tab-lab="current"]) .works-filters .tab-lab-outline{display:block}
+@media(width > 48rem){
+  [data-tab-lab]:not([data-tab-lab="current"]) .blog-entries a:is(.is-active,:focus-visible)::before{content:none}
+  [data-tab-lab]:not([data-tab-lab="current"]) .blog-network::before{background:var(--blog-divider)}
+  [data-tab-lab]:not([data-tab-lab="current"]) .blog-entries .tab-lab-outline{display:block}
+  [data-tab-lab]:not([data-tab-lab="current"]) .blog-entries{position:relative;z-index:1}
+}
+:is([data-tab-lab="slide"],[data-tab-lab="stretch"],[data-tab-lab="settle"],[data-tab-lab="shallow"],[data-tab-lab="double"]) .tab-lab-outline{
+  --tab-ease:cubic-bezier(.22,.75,.25,1);
+  --tab-edge:var(--tab-time,250ms) var(--tab-ease);
+  --tab-tail:var(--tab-tail-time,310ms) cubic-bezier(.42,.22,.3,1);
+  transition:top var(--tab-top,var(--tab-edge)),right var(--tab-right-edge,var(--tab-edge)),bottom var(--tab-bottom,var(--tab-edge)),left var(--tab-left-edge,var(--tab-edge)),opacity var(--tab-time,250ms) ease-out;
+}
+[data-tab-lab="stretch"] .tab-lab-outline[data-tail="top"]{--tab-top:var(--tab-tail)}
+[data-tab-lab="stretch"] .tab-lab-outline[data-tail="right"]{--tab-right-edge:var(--tab-tail)}
+[data-tab-lab="stretch"] .tab-lab-outline[data-tail="bottom"]{--tab-bottom:var(--tab-tail)}
+[data-tab-lab="stretch"] .tab-lab-outline[data-tail="left"]{--tab-left-edge:var(--tab-tail)}
+:is([data-tab-lab="settle"],[data-tab-lab="double"]) .tab-lab-outline{--tab-ease:var(--tab-settle-ease)}
+[data-tab-lab="shallow"] .tab-lab-outline{--tab-ease:cubic-bezier(.24,.78,.36,1.052)}
+@supports (transition-timing-function:linear(0,1)){
+  /* Pass the target, rebound to its near side, then settle at exactly 1. */
+  [data-tab-lab="double"] .tab-lab-outline{--tab-ease:linear(0,.24 10%,.48 20%,.71 31%,.88 43%,.98 55%,1.014 61%,1.025 66%,1.018 72%,1.003 79%,.993 86%,.994 90%,.998 96%,1)}
+}
+[data-tab-lab] .tab-lab-outline[data-snap]{transition:none}

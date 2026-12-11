@@ -1,0 +1,32 @@
+{
+  "name": "ryu-umehara-site",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node src/build.mjs",
+    "dev": "node src/build.mjs --empty && node src/preview.mjs",
+    "preview": "node src/preview.mjs",
+    "deploy": "node src/deploy.mjs",
+    "publish:content": "node src/publish-content.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "d3-force": "^3.0.1",
+    "esbuild": "^0.27.0",
+    "github-slugger": "^2.0.0",
+    "katex": "^0.16.0",
+    "mdast-util-to-string": "^4.0.0",
+    "rehype-katex": "^7.0.0",
+    "rehype-stringify": "^10.0.0",
+    "remark-frontmatter": "^5.0.0",
+    "remark-gfm": "^4.0.0",
+    "remark-math": "^6.0.0",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.0.0",
+    "shiki": "^4.0.0",
+    "unified": "^11.0.0",
+    "unist-util-visit": "^5.0.0"
+  },
+  "pnpm": { "onlyBuiltDependencies": ["esbuild"] }
+}

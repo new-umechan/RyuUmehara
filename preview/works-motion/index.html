@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Worksのモーションを比べる — Ryu Umehara</title>
+  <link rel="stylesheet" href="/static/site.css">
+  <link rel="stylesheet" href="/static/home-scroll.css">
+  <link rel="stylesheet" href="/_preview/works-motion/style.css">
+  <script type="module" src="/_preview/works-motion/play.js"></script>
+  <script type="module" src="/static/home-works.js"></script>
+</head>
+<body>
+  <main class="motion-lab motion-lab-wide">
+    <header>
+      <nav aria-label="関連ページ"><a href="/works/">← Works</a><a href="/_preview/works-hover/">タグの既存比較</a><a href="#cool-works">枠を固定した新案 ↓</a><a href="#home-frame-preview">K5・実寸横スクロール ↓</a><a href="#elastic-image-frames">画像の枠だけ ↓</a><a href="#image-studies">事例からの新案 ↓</a><a href="#red-mesh">赤い網点 ↓</a><a href="#r7-r10">R7とR10 ↓</a><a href="#wipe-studies">Bの比較18案 ↓</a><a href="#moving-surface">動く四角（参考） ↓</a></nav>
+      <h1>Worksのモーションを比べる</h1>
+      <p>同じ画像で、動きだけを比較します。個別にホバー・タップするか、一斉再生で見比べられます。</p>
+      <div class="lab-controls">
+        <label>作品 <select data-image></select></label>
+        <button type="button" data-replay>一斉再生</button>
+        <label><input type="checkbox" data-slow> スロー再生</label>
+      </div>
+    </header>
+    <section class="home-frame-preview home-sections" id="home-frame-preview" aria-labelledby="home-frame-title">
+      <div class="home-frame-controls" id="cool-works">
+        <h2 id="home-frame-title">HomeのWorksを実寸で比べる</h2>
+        <p>PCでは画像を横になぞるか、画像の上でホイールを回してください。同じスクロール位置で案を切り替えられます。</p>
+        <label>モーション <select data-home-frame-choice></select></label>
+        <p data-home-frame-note></p>
+      </div>
+      <div class="home-works works-page">
+        <h2 class="home-works-heading"><a href="/works/">Works</a></h2>
+        <div class="home-work-scroll" id="home-work-scroller" tabindex="0" role="region" aria-label="作品のプレビュー"><ul role="list" data-home-frame-cards></ul></div>
+      </div>
+    </section>
+    <section class="image-studies" id="elastic-image-frames">
+      <h2>画像の枠だけが弾む</h2>
+      <p>普段はモノクロ。画像をなぞると元の色が戻り、写真の輪郭がしなります。K2以降は2×2で、上下・斜めにも動かして比べられます。<a href="#pudding-frames">プリンのように揺れるK5〜K7へ ↓</a></p>
+      <div data-frame-studies></div>
+    </section>
+    <section class="image-studies" id="image-studies">
+      <h2>触れたところだけ、写真が変わる</h2>
+      <p>写真を上下左右になぞって比較。最初の3案はカーソルを止めたときや、画像から離れたときの違いも見られます。タップ・キーボード操作では短いデモを再生します。</p>
+      <button type="button" data-image-studies-replay>新案を一斉に試す</button>
+      <div data-image-studies></div>
+    </section>
+    <section class="print-studies" id="red-mesh">
+      <h2>赤い網点の2色刷り</h2>
+      <p>Figma「Works ｜ Rチャンネルの2色刷り・4列比較」の、写真自体を紙色と赤インクの網点で刷った版を使います。</p>
+      <button type="button" data-print-replay>2色刷りを一斉再生</button>
+      <div class="motion-grid" data-print-studies></div>
+      <div class="print-offshoots" id="r4-variants">
+        <h3>R4の応用</h3>
+        <p>網点と元の色を別々に進める仕組みはそのまま。広がり方と、色をどこまで残すかを変えています。</p>
+        <button type="button" data-print-offshoot-replay>応用案だけ一斉再生</button>
+        <div class="motion-grid" data-print-offshoots></div>
+      </div>
+      <div class="print-offshoots" id="r7-r10">
+        <h3>R7とR10を掘り下げる</h3>
+        <p>R7は画像の角から入る。R10は画像の上で左右に往復する。丸い窓の案は上下にも動かせます。</p>
+        <button type="button" data-print-focus-replay>4案を一斉再生</button>
+        <div class="motion-grid" data-print-focus></div>
+      </div>
+    </section>
+    <div class="motion-grid" data-samples></div>
+    <section class="wipe-studies" id="wipe-studies">
+      <h2>Bを起点にした18案</h2>
+      <p>3枚を横になぞるか、各案の「再生」を押すと、色が次の画像へどう受け渡されるか見られます。上のスロー再生も使えます。</p>
+      <div data-wipe-studies></div>
+    </section>
+    <section class="motion-morph" id="moving-surface">
+      <h2>I — ひとつの面が弾んで移る</h2>
+      <p>カーソルを画像から隣の画像へ。面の輪郭が回り込み、弾んで次の四角に収まります。<a href="https://cocopon.me/works/">参照：cocopon.me の Works</a></p>
+      <div class="motion-morph-stage">
+        <svg aria-hidden="true"><polygon></polygon></svg>
+        <div class="motion-morph-cards"></div>
+      </div>
+    </section>
+    <template id="sample">
+      <section class="motion-sample">
+        <h2></h2><p></p>
+        <button type="button" class="motion-photo" data-demo="photo" aria-pressed="false">
+          <img width="608" height="456" alt=""><img class="motion-color" width="608" height="456" alt="">
+        </button>
+        <div class="motion-caption"><span data-title></span><span data-tag></span></div>
+      </section>
+    </template>
+    <noscript>比較にはJavaScriptが必要です。</noscript>
+  </main>
+</body>
+</html>

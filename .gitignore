@@ -1,0 +1,8 @@
+/node_modules/
+/dist/
+/.dist-*/
+/snapshot/
+/content/snapshot/.publish-*/
+/.env
+/.env.*
+.DS_Store

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>タブの切り替えモーション比較 — Ryu Umehara</title>
+  <link rel="stylesheet" href="/_preview/tab-motion/style.css">
+  <script type="module" src="/_preview/tab-motion/play.js"></script>
+</head>
+<body class="lab">
+  <header class="lab-toolbar">
+    <h1>タブの動き比較 <span>原寸・1:1</span></h1>
+    <div class="lab-controls">
+      <div class="lab-group" role="group" aria-label="比較するページ">
+        <button type="button" data-page="thoughts" aria-pressed="true">Thoughts</button>
+        <button type="button" data-page="works" aria-pressed="false">Works</button>
+      </div>
+      <div class="lab-group" role="group" aria-label="モーション案">
+        <button type="button" data-mode="current" aria-pressed="false">A 即時</button>
+        <button type="button" data-mode="slide" aria-pressed="false">B 滑る枠</button>
+        <button type="button" data-mode="stretch" aria-pressed="false">B2 伸びて追いつく</button>
+        <button type="button" data-mode="settle" aria-pressed="true">B3 少し戻る（採用）</button>
+        <button type="button" data-mode="shallow" aria-pressed="false">B3a 浅く戻る</button>
+        <button type="button" data-mode="double" aria-pressed="false">B3b 二拍で止まる</button>
+        <button type="button" data-mode="handoff" aria-pressed="false">C 枠の受け渡し</button>
+      </div>
+      <div class="lab-group">
+        <button type="button" data-demo disabled>違うタブへ</button>
+        <button type="button" data-replay disabled>同じ区間を再生</button>
+        <label><input type="checkbox" data-slow> 1/3の速さ</label>
+      </div>
+      <a class="lab-original" href="/articles/" target="_blank" rel="noopener">元のページ ↗</a>
+    </div>
+    <p class="lab-hint" aria-live="polite"></p>
+  </header>
+  <iframe class="lab-frame" title="Thoughtsの実寸プレビュー"></iframe>
+</body>
+</html>
