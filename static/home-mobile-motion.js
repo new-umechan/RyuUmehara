@@ -34,13 +34,14 @@ export function initMobileHomeMotion(art, hero, mobile) {
   function measure() {
     const stage = art.getBoundingClientRect();
     const runway = Math.max(1, hero.offsetHeight - pin.offsetHeight);
-    return { runway, end: runway + pin.offsetHeight * .42, width: stage.width, height: stage.height };
+    const fadeEnd = runway + 115;
+    return { start: 0, runway, fadeEnd, end: Math.max(fadeEnd, runway + pin.offsetHeight * .42), width: stage.width, height: stage.height };
   }
 
   function draw(time) {
     frame = 0;
     if (!mobile.matches || document.hidden) return;
-    const { runway, end, width, height } = geometry ??= measure();
+    const { runway, fadeEnd, end, width, height } = geometry ??= measure();
     const p = clamp(scrollY / end);
     const passage = clamp(scrollY / runway);
     if (passage < .98) {
@@ -95,7 +96,7 @@ export function initMobileHomeMotion(art, hero, mobile) {
     art.style.setProperty('--mobile-art-scale', 1 / (1 - .64 * push));
     // Fade the lines as the nav arrives without cutting the bottom of the moving artwork.
     const rim = 1 - .46 * windowProgress(passage, .56, 1);
-    const curtain = 1 - windowProgress(scrollY, runway * .82, runway + 115);
+    const curtain = 1 - windowProgress(scrollY, runway * .82, fadeEnd);
     art.style.setProperty('--mobile-art-alpha', rim * curtain);
     art.style.setProperty('--mobile-code-alpha', 1 - windowProgress(passage, .13, .50));
     art.style.setProperty('--mobile-name-alpha', 1 - windowProgress(passage, .12, .56));
@@ -138,4 +139,5 @@ export function initMobileHomeMotion(art, hero, mobile) {
     observer.observe(art);
     observer.observe(header);
     applyMode();
+    return () => geometry ??= measure();
 }
