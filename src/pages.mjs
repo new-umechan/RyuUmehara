@@ -91,5 +91,5 @@ export async function documentPage(doc, library, local, options = {}) {
   return layout(doc.title, '/articles/', `<div class="article-layout">${guide(doc, library)}<article class="reading"${authoring ? ' data-authoring' : ''}>
 <header class="article-cover"><img class="article-cover-art" src="${esc(assetBase)}/article-interference.svg" alt="" width="446" height="233"><h1 class="doc-title"${doc.headingId ? ` id="${esc(doc.headingId)}"` : ''}><span>${esc(doc.title)}</span></h1>${authoring?.titleEditor ?? ''}${meta}</header>
 <div id="reading-body"${authoring ? '' : ' class="prose"'} data-no-click-ink>${authoring ? `${authoring.notes ?? ''}<div class="prose" data-reading-content>${contents}</div>${authoring.editor}` : contents}</div>
-${authoring ? '' : reactions}</article></div>`, local, ['reading', 'force-graph'], contents.includes('class="katex'), options);
+${authoring ? '' : reactions(doc)}</article></div>`, local, ['reading', 'force-graph'], contents.includes('class="katex'), options);
 }

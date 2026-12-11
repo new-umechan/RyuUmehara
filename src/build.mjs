@@ -15,7 +15,7 @@ const inside = (parent, child) => {
   return !relative || (!path.isAbsolute(relative) && relative !== '..' && !relative.startsWith('..' + path.sep));
 };
 const groups = ['articles', 'notes', 'assets'];
-const contentPolicy = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'";
+const contentPolicy = "default-src 'none'; script-src 'self' https://giscus.app/client.js; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self'; frame-src https://giscus.app; frame-ancestors 'none'; base-uri 'none'; object-src 'none'";
 
 async function readSnapshot(input) {
   const target = path.resolve(input);
