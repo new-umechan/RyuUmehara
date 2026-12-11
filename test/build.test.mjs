@@ -44,7 +44,7 @@ test('public routes, Thoughts graph, links and media are rebuilt from the snapsh
   assert.match(await get('static/home-scroll.css'), /data-gpu-pending/);
   const siteCSS = await get('static/site.css');
   assert.match(siteCSS, /flex-direction:column/);
-  assert.match(siteCSS, /\.article-discussion summary\{[^}]*\bcolor:var\(--accent\)/);
+  assert.match(siteCSS, /\.article-reactions button\{[^}]*\bcolor:var\(--accent\)/);
   assert.match(await get('static/home-motion.js'), /pointerBox/);
   assert.match(await get('static/home-wave-vector.js'), /pointerBox/);
   assert.equal((home.match(/class="home-work-card(?: works-text-only)?"/g) ?? []).length, 5);
@@ -96,9 +96,10 @@ test('public routes, Thoughts graph, links and media are rebuilt from the snapsh
   assert.doesNotMatch(rendered, /micrographic-hover\.js/);
   assert.match(rendered, /<\/h1><time class="article-cover-date" datetime="2026-12-07">2026\.12\.07<\/time><\/header>/);
   assert.match(rendered, /id="reading-body" class="prose" data-no-click-ink/);
-  assert.ok(rendered.includes(`<details class="article-discussion" data-discussion-term="${article}"`));
-  assert.match(rendered, /<span data-heart-count>—<\/span><\/summary>/);
-  assert.doesNotMatch(rendered, /data-like|<details[^>]*article-discussion[^>]+\sopen(?:\s|>)|<script[^>]+src="https:\/\/giscus\.app/);
+  assert.ok(rendered.includes(`data-discussion-term="${article}"`));
+  assert.match(rendered, /<div class="article-reactions"><button[^>]+data-discussion-toggle[^>]*>[\s\S]*?<span data-heart-count>—<\/span><\/button>\s*<button[^>]+data-share/);
+  assert.match(rendered, /id="article-discussion-panel" hidden>/);
+  assert.doesNotMatch(rendered, /data-like|<script[^>]+src="https:\/\/giscus\.app/);
   assert.match(await get('_headers'), /script-src 'self' https:\/\/giscus\.app\/client\.js;[^\n]*frame-src https:\/\/giscus\.app;/);
   assert.match(rendered, /class="connection-graph" data-force-graph viewBox="0 0 360 222"/);
   assert.match(rendered, /href="\/doc\/publish\/notes\/%E3%83%A1%E3%83%A2.md\//);
