@@ -16,7 +16,7 @@ const projects = [
   ['lenia', 'Lenia', '#Java', '#b8c3d2'],
   ['kosen-festival', '高専祭 ゲーム展示', '#Game', '#c6b8cd'],
   ['synapse', 'メモアプリ Synapse', '#Web', '#dfcfac'],
-  ['tascam-dr07x', 'Tascam DR07X コピー品制作', '#基盤設計', '#bfc6d8'],
+  ['recorder-study', 'Tascam DR07X コピー品制作', '#基盤設計', '#bfc6d8'],
 ];
 const grid = document.querySelector('[data-samples]');
 const template = document.querySelector('#sample');

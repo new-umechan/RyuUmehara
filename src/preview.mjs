@@ -17,7 +17,7 @@ const localLabs = new Map(['click-motion', 'nav-hover', 'works-hover', 'works-mo
     [mount + '/', 'index.html'],
     [mount + '/style.css', 'style.css'],
     [mount + '/play.js', 'play.js'],
-    ...(lab === 'works-motion' ? ['mamorun', 'lenia', 'kosen-festival', 'synapse', 'tascam-dr07x'].flatMap(name =>
+    ...(lab === 'works-motion' ? ['mamorun', 'lenia', 'kosen-festival', 'synapse', 'recorder-study'].flatMap(name =>
       ['dots', 'smooth'].map(kind => [`${mount}/print/${kind}-${name}.png`, `print/${kind}-${name}.png`])) : []),
   ].map(([route, file]) => [route, fileURLToPath(new URL(`../preview/${lab}/${file}`, import.meta.url))]);
 }));
