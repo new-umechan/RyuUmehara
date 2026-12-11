@@ -35,7 +35,7 @@ export function guide(doc, library) {
     .filter(id => id !== doc.id && editable(id) && library.docs.has(id)).slice(0, 5);
   const graph = connectionGraph([doc, ...related.map(id => library.docs.get(id))],
     related.map((_, i) => [0, i + 1]), { current: doc.id });
-  const headings = doc.renderTree.children.filter(n => n.type === 'heading' && n.depth >= 2 && n.depth <= 4);
+  const headings = doc.renderTree.children.filter(n => n.type === 'heading' && n.depth <= 4 && n.data.hProperties.id !== doc.headingId);
   const toc = headings.length ? `<nav aria-label="目次"><ol>${headings.map(n => `<li class="toc-level-${n.depth}"><a href="#${esc(n.data.hProperties.id)}">${esc(toString(n))}</a></li>`).join('')}</ol></nav>` : '';
   return `<details class="article-guide" open><summary aria-label="右欄を開閉"></summary><div class="guide-content">${graph}${toc}</div></details>`;
 }

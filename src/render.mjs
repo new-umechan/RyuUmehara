@@ -11,12 +11,12 @@ import remarkRehype from 'remark-rehype';
 import { unified } from 'unified';
 import { visit } from 'unist-util-visit';
 import { assetURL, docURL, imageType, isNote } from './public-paths.mjs';
+import { parseWikiLink, wikiPattern } from './wikilink.mjs';
+import { expandWikiEmbeds, wikiEmbedInParagraph } from './wiki-embed.mjs';
 
 const basename = name => path.posix.basename(name).replace(/\.md$/i, '');
 const parser = unified().use(remarkParse).use(remarkGfm).use(remarkMath).use(remarkFrontmatter);
-const unavailable = '筆者の外部脳には存在しますが、インターネット上には存在しません。';
 export const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const wikilinks = /(!?)\[\[([^\[\]\r\n]+)\]\]/g;
 const text = value => ({ type: 'text', value });
 
 // A date is optional; never infer one from the snapshot or filesystem timestamp.
@@ -67,11 +67,26 @@ export function makeLibrary(names, documents) {
     if (wiki && !decoded.includes('/')) return short.get(decoded.replace(/\.md$/i, '').normalize('NFC'));
   }
 
-  function transform(tree, id, edges) {
+  function transform(tree, doc, edges) {
+    const { id, source } = doc;
     const definitions = new Map();
     visit(tree, 'definition', node => definitions.set(node.identifier, node));
     visit(tree, (node, i, parent) => {
       if (!parent) return;
+      const embed = wikiEmbedInParagraph(node, source, parseWikiLink);
+      if (embed) {
+        const dest = embed.file ? resolve(id, embed.file, true) : id;
+        const target = docs.get(dest);
+        const fragment = embed.anchor ? `h-${slug(embed.anchor)}` : '';
+        if (target && (!fragment || headings.get(dest).has(fragment))) {
+          const url = docURL(dest) + (fragment ? `#${encodeURIComponent(fragment)}` : '');
+          const label = embed.alias || target.title;
+          parent.children[i] = { type: 'wikiEmbed', id: dest, fragment, url, label };
+          doc.hasWikiEmbed = true;
+          if (dest !== id) edges.add(dest);
+          return i + 1;
+        }
+      }
       if (node.type === 'imageReference' || node.type === 'linkReference') {
         const def = definitions.get(node.identifier);
         if (!def) return;
@@ -81,13 +96,11 @@ export function makeLibrary(names, documents) {
       if (node.type === 'text' && !['link', 'linkReference'].includes(parent.type)) {
         const next = [];
         let cursor = 0;
-        for (const match of node.value.matchAll(wikilinks)) {
-          const [raw, embed, inner] = match;
-          const [target, alias] = inner.split('|');
-          const anchorAt = target.indexOf('#');
-          const file = (anchorAt < 0 ? target : target.slice(0, anchorAt)).trim();
-          const anchor = anchorAt < 0 ? '' : target.slice(anchorAt + 1).trim();
-          if (!file && !anchor) continue;
+        for (const match of node.value.matchAll(wikiPattern)) {
+          const raw = match[0];
+          const link = parseWikiLink(raw);
+          if (!link) continue;
+          const { embed, file, anchor, alias } = link;
           const dest = file ? resolve(id, file, true) : id;
           const label = alias?.trim() || (file ? basename(file) : anchor);
           const fragment = anchor && `h-${slug(anchor)}`;
@@ -100,7 +113,7 @@ export function makeLibrary(names, documents) {
             if (dest !== id) edges.add(dest);
             next.push({ type: 'link', url: `${docURL(dest)}${tail}`, children: [text(label)], data: { transformed: true, hProperties: { className: ['wiki-link'] } } });
           } else {
-            next.push({ type: 'emphasis', children: [text(label)], data: { hName: 'span', hProperties: { className: ['wiki-link', 'unavailable'], title: unavailable } } }, text(`（${unavailable}）`));
+            next.push({ type: 'emphasis', children: [text(label)], data: { hName: 'span', hProperties: { className: ['wiki-link', 'unavailable'] } } });
           }
           cursor = match.index + raw.length;
         }
@@ -127,7 +140,7 @@ export function makeLibrary(names, documents) {
 
   for (const doc of docs.values()) {
     const edges = new Set();
-    doc.renderTree = transform(structuredClone(doc.tree), doc.id, edges);
+    doc.renderTree = transform(structuredClone(doc.tree), doc, edges);
     visit(doc.renderTree, 'image', node => {
       if (!node.url.startsWith('/media/publish/assets/')) return;
       doc.cover = node.url;
@@ -141,6 +154,7 @@ export function makeLibrary(names, documents) {
       backlinks.get(dest).push(doc);
     }
   }
+  expandWikiEmbeds(docs, docURL);
   return { docs, links, backlinks };
 }
 

@@ -18,3 +18,22 @@ test('public WikiLinks keep aliases and heading fragments without linking unavai
   assert.doesNotMatch(rendered, /#h-absent|Private/);
   assert.deepEqual([...library.links.get(source)], [target]);
 });
+
+test('public note embeds preserve source context and stop circular quotes', async () => {
+  const documents = new Map([
+    [source, '# Source\n\n## Section A\n\n![[Target#Section A|引用元]]\n\n![[Target]]\n\n![[Private|非公開引用]]\n\n`![[Target]]`\n\n![[image.png]]\n'],
+    [target, '# Target\n\n## Section A\n\n**Quoted body** [local](#section-a) ![img](../assets/image.png)\n\n![[Source]]\n\n## Section B\n\nOther section\n'],
+  ]);
+  const library = makeLibrary([...documents.keys(), 'Private.md', 'publish/assets/image.png'], documents);
+  const rendered = await renderDocument(library.docs.get(source), { reading: true });
+  assert.equal([...rendered.matchAll(/<blockquote class="wiki-embed">/g)].length, 2);
+  assert.match(rendered, /<p class="wiki-embed-source"><a href="\/doc\/publish\/notes\/Target\.md\/#h-section-a">引用元<\/a><\/p>/);
+  assert.match(rendered, /<strong>Quoted body<\/strong> <a href="\/doc\/publish\/notes\/Target\.md\/#h-section-a">local<\/a>/);
+  assert.equal([...rendered.matchAll(/id="h-section-a"/g)].length, 1);
+  assert.equal([...rendered.matchAll(/Other section/g)].length, 1);
+  assert.match(rendered, /<img src="\/media\/publish\/assets\/image\.png"/);
+  assert.match(rendered, /<code>!\[\[Target\]\]<\/code>/);
+  assert.match(rendered, /class="wiki-link unavailable">非公開引用<\/span>/);
+  assert.doesNotMatch(rendered, /Private/);
+  assert.deepEqual([...library.links.get(source)], [target]);
+});

@@ -27,7 +27,7 @@ let graph;
 export async function publicAsset(name) {
   if (name === 'home-wave-field.svg') return waveTexture('field');
   if (name === 'force-graph.js') {
-    graph ??= build({ entryPoints: [source('browser', name)], bundle: true, format: 'esm', platform: 'browser', legalComments: 'inline', write: false })
+    graph ??= build({ absWorkingDir: project, entryPoints: [source('browser', name)], bundle: true, format: 'esm', platform: 'browser', legalComments: 'inline', write: false })
       .then(result => result.outputFiles[0].contents).catch(error => { graph = undefined; throw error; });
     return graph;
   }

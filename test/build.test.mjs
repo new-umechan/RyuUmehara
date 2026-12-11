@@ -94,7 +94,8 @@ test('public routes, Thoughts graph, links and media are rebuilt from the snapsh
   assert.match(rendered, /class="connection-graph" data-force-graph viewBox="0 0 360 222"/);
   assert.match(rendered, /href="\/doc\/publish\/notes\/%E3%83%A1%E3%83%A2.md\//);
   assert.match(rendered, /class="wiki-link"/);
-  assert.match(rendered, /class="wiki-link unavailable"[^>]+>別名<\/span>/);
+  assert.match(rendered, /class="wiki-link unavailable">別名<\/span>/);
+  assert.doesNotMatch(rendered, /筆者の外部脳には存在しますが/);
   assert.match(rendered, /<hr>/);
   assert.match(rendered, /<em><strong>強調<\/strong><\/em>/);
   assert.doesNotMatch(rendered, /no-front-matter-in-html|id="editor"|edit-shell/);
@@ -108,7 +109,7 @@ test('public routes, Thoughts graph, links and media are rebuilt from the snapsh
   assert.match(works, /data-works-filter="基盤設計"/);
   assert.equal((works.match(/class="works-caption" data-no-click-ink/g) ?? []).length, 5);
   assert.match(works, /class="works-filters"[^>]+ data-no-click-ink hidden/);
-  assert.match(works, /<time datetime="2026-10">2026\.10<\/time>/);
+  assert.match(works, /<time datetime="2024-10">2024\.10<\/time><h2>防災アプリ まもるん<\/h2>/);
   assert.equal((works.match(/data-works-tags=/g) ?? []).length, 5);
   assert.match(works, /<script type="module" src="\/static\/works\.js"/);
   for (const script of ['blog.js', 'works.js']) {
