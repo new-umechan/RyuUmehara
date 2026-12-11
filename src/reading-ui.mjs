@@ -32,7 +32,7 @@ export function guide(doc, library) {
   const related = [...new Set([...(library.links.get(doc.id) ?? []), ...(library.backlinks.get(doc.id) ?? []).map(d => d.id)])]
     .filter(id => id !== doc.id && editable(id) && library.docs.has(id)).slice(0, 5);
   const visible = [...related.map(id => library.docs.get(id)), ...doc.unpublishedLinks.filter(link => !related.includes(link.target))];
-  const graph = connectionGraph([doc, ...visible], visible.map((_, i) => [0, i + 1]), { current: doc.id });
+  const graph = connectionGraph([doc, ...visible], visible.map((_, i) => [0, i + 1]), { current: doc.id, documentURL: library.documentURL });
   const headings = doc.renderTree.children.filter(n => n.type === 'heading' && n.depth <= 4 && n.data.hProperties.id !== doc.headingId);
   const toc = headings.length ? `<nav aria-label="目次"><ol>${headings.map(n => `<li class="toc-level-${n.depth}"><a href="#${esc(n.data.hProperties.id)}">${esc(toString(n))}</a></li>`).join('')}</ol></nav>` : '';
   return `<details class="article-guide" open><summary aria-label="右欄を開閉"></summary><div class="guide-content">${graph}${toc}</div></details>`;

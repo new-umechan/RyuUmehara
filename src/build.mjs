@@ -4,6 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { publicAsset, publicAssetNames } from './public-assets.mjs';
 import { imageType, isPublicDocument } from './public-paths.mjs';
+import { publicDocumentURL } from './public-document-routes.mjs';
 import { makeLibrary } from './render.mjs';
 import { documentPage, page, pagePaths } from './pages.mjs';
 import { aboutArt } from './about-art.mjs';
@@ -58,7 +59,8 @@ export async function buildSite({ snapshot, empty = false, output = path.join(ro
     throw new Error('snapshot と公開出力のディレクトリは分けてください。');
   }
   const files = empty ? new Map() : await readSnapshot(snapshot);
-  const library = makeLibrary(files.keys(), [...files].filter(([id]) => isPublicDocument(id)).map(([id, bytes]) => [id, bytes.toString('utf8')]));
+  const documents = [...files].filter(([id]) => isPublicDocument(id)).map(([id, bytes]) => [id, bytes.toString('utf8')]);
+  const library = makeLibrary(files.keys(), documents, { makeDocumentURL: docs => publicDocumentURL(docs, pagePaths) });
   const view = config ?? JSON.parse(await readFile(source('content/site.json'), 'utf8'));
   await mkdir(path.dirname(destination), { recursive: true });
   const stage = await mkdtemp(path.join(path.dirname(destination), '.dist-'));
@@ -76,7 +78,10 @@ export async function buildSite({ snapshot, empty = false, output = path.join(ro
   }
   try {
     for (const url of pagePaths) await put(url.slice(1) + 'index.html', page(url, library, view));
-    for (const doc of library.docs.values()) await put(`doc/${doc.id}/index.html`, await documentPage(doc, library, view));
+    for (const doc of library.docs.values()) {
+      const directory = decodeURIComponent(library.documentURL(doc.id).slice(1));
+      await put(directory + 'index.html', await documentPage(doc, library, view));
+    }
     for (const [id, bytes] of files) if (!isPublicDocument(id)) await put(`media/${id}`, bytes);
     for (const name of publicAssetNames) await put(`static/${name}`, await publicAsset(name));
     await put('static/about-title-graphic.svg', aboutArt());

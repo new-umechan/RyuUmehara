@@ -32,7 +32,7 @@ function selectSection(tree, fragment) {
   return children.slice(start, end);
 }
 
-export function expandWikiEmbeds(docs, docURL) {
+export function expandWikiEmbeds(docs, documentURL) {
   // Take the unexpanded render trees, not the results from earlier documents.
   const sources = new Map([...docs].map(([id, doc]) => [id, doc.renderTree]));
   for (const doc of docs.values()) {
@@ -54,7 +54,7 @@ export function expandWikiEmbeds(docs, docURL) {
         visit(quoted, child => {
           // Heading anchors belong to the source document, never to the host TOC.
           if (child.type === 'heading') delete child.data.hProperties.id;
-          if (child.type === 'link' && child.url.startsWith('#')) child.url = docURL(id) + child.url;
+          if (child.type === 'link' && child.url.startsWith('#')) child.url = documentURL(id) + child.url;
           if (child.type === 'footnoteDefinition' || child.type === 'footnoteReference') child.identifier = prefix + child.identifier;
         });
         expand(quoted, new Set([...ancestors, key]));

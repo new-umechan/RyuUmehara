@@ -12,6 +12,7 @@ test('public routes, Thoughts graph, links and media are rebuilt from the snapsh
   const snapshot = path.join(temp, 'snapshot');
   const output = path.join(temp, 'dist');
   const article = 'publish/articles/日本語/記事.md', note = 'publish/notes/メモ.md';
+  const articlePage = '記事/index.html', notePage = 'メモ/index.html';
   async function input(relative, content) {
     const file = path.join(snapshot, relative);
     await mkdir(path.dirname(file), { recursive: true });
@@ -89,9 +90,9 @@ test('public routes, Thoughts graph, links and media are rebuilt from the snapsh
   assert.match(blog, /class="blog-preview"[^>]* hidden>/);
   assert.match(blog, /<template data-blog-preview="0"><h2>記事<\/h2><p>公開するプレビューの文章。メモ<\/p>/);
   assert.doesNotMatch(blog, /datetime="2026-02-31"|id="blog-network-title"/);
-  assert.match(blog, /%E6%97%A5%E6%9C%AC%E8%AA%9E/);
+  assert.ok(blog.includes(`href="/${encodeURIComponent('記事')}/"`));
   assert.doesNotMatch(blog, /Hidden|Private|action="\/create"/);
-  const rendered = await get('doc/' + article + '/index.html');
+  const rendered = await get(articlePage);
   assert.match(rendered, /<span data-nav-label>Thoughts<\/span>/);
   assert.doesNotMatch(rendered, /micrographic-hover\.js/);
   assert.match(rendered, /<\/h1><div class="article-cover-meta"><div><time class="article-cover-date" datetime="2026-12-07">2026\.12\.07<\/time><\/div><\/div><\/header>/);
@@ -102,7 +103,7 @@ test('public routes, Thoughts graph, links and media are rebuilt from the snapsh
   assert.doesNotMatch(rendered, /data-like|<script[^>]+src="https:\/\/giscus\.app/);
   assert.match(await get('_headers'), /script-src 'self' https:\/\/giscus\.app\/client\.js;[^\n]*frame-src https:\/\/giscus\.app;/);
   assert.match(rendered, /class="connection-graph" data-force-graph viewBox="0 0 360 222"/);
-  assert.match(rendered, /href="\/doc\/publish\/notes\/%E3%83%A1%E3%83%A2.md\//);
+  assert.ok(rendered.includes(`href="/${encodeURIComponent('メモ')}/"`));
   assert.match(rendered, /class="wiki-link"/);
   assert.match(rendered, /class="wiki-link unavailable">別名<\/span>/);
   assert.match(rendered, /<g data-node class="connection-node-unpublished" role="img" aria-label="別名（未公開）">/);
@@ -111,7 +112,7 @@ test('public routes, Thoughts graph, links and media are rebuilt from the snapsh
   assert.match(rendered, /<hr>/);
   assert.match(rendered, /<em><strong>強調<\/strong><\/em>/);
   assert.doesNotMatch(rendered, /no-front-matter-in-html|id="editor"|edit-shell/);
-  const renderedNote = await get('doc/' + note + '/index.html');
+  const renderedNote = await get(notePage);
   assert.match(renderedNote, /\/media\/publish\/assets\/sample.png/);
   assert.doesNotMatch(renderedNote, /class="article-cover-date"/);
   assert.ok(renderedNote.includes(`data-discussion-term="${note}"`));
@@ -162,18 +163,19 @@ test('public routes, Thoughts graph, links and media are rebuilt from the snapsh
   assert.match(about, /class="about-work-examples" role="list" data-work-frames[^]*works-text-only[^]*Tascam DR07X コピー品制作[^]*synapse\.webp/);
   assert.doesNotMatch(about, /紹介文は後から追加|PKM/);
   assert.doesNotMatch((await readdir(output)).join(' '), /snapshot|publish/);
+  await assert.rejects(get('doc/' + article + '/index.html'), { code: 'ENOENT' });
   await rm(path.join(snapshot, note));
   await rm(path.join(snapshot, 'publish/assets/sample.png'));
   await buildSite({ snapshot, output });
-  await assert.rejects(get('doc/' + note + '/index.html'), { code: 'ENOENT' });
+  await assert.rejects(get(notePage), { code: 'ENOENT' });
   await assert.rejects(get('media/publish/assets/sample.png'), { code: 'ENOENT' });
   const afterBlog = await get('articles/index.html');
   assert.equal((afterBlog.match(/class="connection-edge-unpublished"/g) ?? []).length, 2);
   assert.equal((afterBlog.match(/data-blog-entry=/g) ?? []).length, 1);
-  const isolated = await get('doc/' + article + '/index.html');
+  const isolated = await get(articlePage);
   assert.match(isolated, /class="is-current" data-node/);
   assert.match(isolated, /<g data-node[^>]+aria-label="メモ（未公開）"/);
-  assert.doesNotMatch(isolated, /href="\/doc\/publish\/notes\//);
+  assert.ok(!isolated.includes(`href="/${encodeURIComponent('メモ')}/"`));
   await symlink(path.join(temp, 'private.md'), path.join(snapshot, 'publish/notes/linked.md'));
   await assert.rejects(buildSite({ snapshot, output }), /シンボリックリンク/);
   assert.match(await get('articles/index.html'), /記事/);

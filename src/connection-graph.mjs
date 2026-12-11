@@ -6,7 +6,7 @@ const height = 222;
 
 // Both reading views share coordinates, glyphs and the force controller. The
 // caller supplies the graph data and, for the list only, preview bindings.
-export function connectionGraph(docs, edges, { current, list = false } = {}) {
+export function connectionGraph(docs, edges, { current, list = false, documentURL = docURL } = {}) {
   const degree = Array(docs.length).fill(0);
   for (const [a, b] of edges) { degree[a]++; degree[b]++; }
   const order = docs.map((_, i) => i).sort((a, b) => {
@@ -40,7 +40,7 @@ export function connectionGraph(docs, edges, { current, list = false } = {}) {
       const description = esc(`${title}（未公開）`);
       return `<g${blog} data-node class="connection-node-unpublished${secondary}" role="img" aria-label="${description}"><title>${description}</title>${shape}</g>`;
     }
-    return `<a${blog} data-node href="${docURL(id)}" aria-label="${esc(title)}"${secondary ? ' class="' + secondary.trim() + '"' : ''}>${shape}</a>`;
+    return `<a${blog} data-node href="${documentURL(id)}" aria-label="${esc(title)}"${secondary ? ' class="' + secondary.trim() + '"' : ''}>${shape}</a>`;
   }).join('');
   const label = docs.length === 1 && current ? 'この記事（関連メモなし）' : '記事のつながり';
   return `<svg class="connection-graph" data-force-graph viewBox="0 0 ${width} ${height}" role="group" aria-label="${label}">${lines}${nodes}</svg>`;

@@ -27,7 +27,8 @@ function writtenDate(frontmatter) {
   if (Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value) return value;
 }
 
-export function makeLibrary(names, documents) {
+// Local authoring keeps vault-ID URLs; the static builder supplies public routes.
+export function makeLibrary(names, documents, { makeDocumentURL = () => docURL } = {}) {
   const dirs = new Set(names);
   const short = new Map();
   for (const id of dirs) {
@@ -51,6 +52,7 @@ export function makeLibrary(names, documents) {
     headings.set(id, ids);
     docs.set(id, { id, source, title, tree, date });
   }
+  const documentURL = makeDocumentURL(docs);
   const links = new Map();
   const backlinks = new Map();
 
@@ -80,7 +82,7 @@ export function makeLibrary(names, documents) {
         const target = docs.get(dest);
         const fragment = embed.anchor ? `h-${slug(embed.anchor)}` : '';
         if (target && (!fragment || headings.get(dest).has(fragment))) {
-          const url = docURL(dest) + (fragment ? `#${encodeURIComponent(fragment)}` : '');
+          const url = documentURL(dest) + (fragment ? `#${encodeURIComponent(fragment)}` : '');
           const label = embed.alias || target.title;
           parent.children[i] = { type: 'wikiEmbed', id: dest, fragment, url, label };
           doc.hasWikiEmbed = true;
@@ -117,7 +119,7 @@ export function makeLibrary(names, documents) {
             next.push({ type: 'image', url: assetURL(dest), alt: label, data: { transformed: true } });
           } else if (dest && isNote(dest) && !embed && !missingHeading) {
             if (dest !== id) edges.add(dest);
-            next.push({ type: 'link', url: `${docURL(dest)}${tail}`, children: [text(label)], data: { transformed: true, hProperties: { className: ['wiki-link'] } } });
+            next.push({ type: 'link', url: `${documentURL(dest)}${tail}`, children: [text(label)], data: { transformed: true, hProperties: { className: ['wiki-link'] } } });
           } else {
             next.push({ type: 'emphasis', children: [text(label)], data: { hName: 'span', hProperties: { className: ['wiki-link', 'unavailable'] } } });
           }
@@ -136,7 +138,7 @@ export function makeLibrary(names, documents) {
         else parent.children[i] = text(node.alt ? `［画像: ${node.alt}］` : '［画像なし］');
       } else if (dest && isNote(dest)) {
         edges.add(dest);
-        node.url = docURL(dest) + (anchor ? `#h-${anchor}` : '');
+        node.url = documentURL(dest) + (anchor ? `#h-${anchor}` : '');
       } else if (dest && imageType(dest)) node.url = assetURL(dest);
       else if (!file && anchor) node.url = `#h-${anchor}`;
       else if (!/^(https?:\/\/|mailto:)/i.test(node.url)) parent.children[i] = text(toString(node));
@@ -161,8 +163,8 @@ export function makeLibrary(names, documents) {
       backlinks.get(dest).push(doc);
     }
   }
-  expandWikiEmbeds(docs, docURL);
-  return { docs, links, backlinks };
+  expandWikiEmbeds(docs, documentURL);
+  return { docs, links, backlinks, documentURL };
 }
 
 const supported = new Set(['javascript', 'typescript', 'bash', 'json', 'css', 'html', 'python', 'markdown', 'yaml', 'diff']);

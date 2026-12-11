@@ -5,10 +5,10 @@ import { makeLibrary, renderDocument } from '../src/render.mjs';
 const source = 'publish/articles/Source.md';
 const target = 'publish/notes/Target.md';
 
-test('public WikiLinks keep aliases and heading fragments without linking unavailable targets', async () => {
+test('local WikiLinks keep aliases and heading fragments without linking unavailable targets', async () => {
   const documents = new Map([
     [source, '# Source\n\n[[ Target # Section A | Public alias ]] [[Target#Absent|Broken anchor]] [[Private|Only an alias]] [[Private.md|Other alias]]\n\n`[[Target]]`\n\n![[missing.png]]\n'],
-    [target, '# Target\n\n## Section A\n'],
+    [target, '---\nslug: local-authoring-must-ignore-this\n---\n# Target\n\n## Section A\n'],
   ]);
   const library = makeLibrary(documents.keys(), documents);
   const rendered = await renderDocument(library.docs.get(source), { reading: true });
@@ -20,7 +20,7 @@ test('public WikiLinks keep aliases and heading fragments without linking unavai
   assert.deepEqual(library.docs.get(source).unpublishedLinks.map(({ title }) => title), ['Only an alias']);
 });
 
-test('public note embeds preserve source context and stop circular quotes', async () => {
+test('local note embeds preserve source context and stop circular quotes', async () => {
   const documents = new Map([
     [source, '# Source\n\n## Section A\n\n![[Target#Section A|引用元]]\n\n![[Target]]\n\n![[Private|非公開引用]]\n\n`![[Target]]`\n\n![[image.png]]\n'],
     [target, '# Target\n\n## Section A\n\n**Quoted body** [local](#section-a) ![img](../assets/image.png)\n\n![[Source]]\n\n## Section B\n\nOther section\n'],

@@ -26,8 +26,8 @@ ${home ? '<link rel="stylesheet" href="/static/home-scroll.css">' : ''}${styles.
 <main class="shell" id="main">${body}</main><footer class="shell site-footer"><span>(c)${new Date().getFullYear()} ${esc(local.title === 'Ryu Umehara' ? 'umehara' : local.title)}</span><div class="footer-links">${socialLinks(local.social)}</div></footer></body></html>`;
 }
 
-function list(docs, empty = 'まだありません。') {
-  return docs.length ? `<ul class="entry-list">${docs.map(doc => `<li><a href="${docURL(doc.id)}">${esc(doc.title)} <span aria-hidden="true">↗</span></a></li>`).join('')}</ul>` : `<p class="muted">${empty}</p>`;
+function list(docs, documentURL, empty = 'まだありません。') {
+  return docs.length ? `<ul class="entry-list">${docs.map(doc => `<li><a href="${documentURL(doc.id)}">${esc(doc.title)} <span aria-hidden="true">↗</span></a></li>`).join('')}</ul>` : `<p class="muted">${empty}</p>`;
 }
 
 export function writingPage(library, local, options = {}) {
@@ -41,7 +41,7 @@ export function writingPage(library, local, options = {}) {
       return isPublicDocument(doc.id) ? [doc] : [];
     })
     : collection(library);
-  return layout(writing, '/articles/', `<div class="page-title blog-title"><h1>${writing}</h1>${authoring?.tools ?? '<p>僕はなかなかのメモ魔ですが、<br>その一部をお見せします。</p>'}</div>${thoughtsContent(docs, library.links, authoring?.rowActions)}`, local, ['blog', 'force-graph'], false, options);
+  return layout(writing, '/articles/', `<div class="page-title blog-title"><h1>${writing}</h1>${authoring?.tools ?? '<p>僕はなかなかのメモ魔ですが、<br>その一部をお見せします。</p>'}</div>${thoughtsContent(docs, library.links, authoring?.rowActions, library.documentURL)}`, local, ['blog', 'force-graph'], false, options);
 }
 
 export function publishReviewPage(body, local, options = {}) {
@@ -50,7 +50,7 @@ export function publishReviewPage(body, local, options = {}) {
 
 export const pagePaths = ['/', '/articles/', '/notes/', '/graph/', '/works/', '/about/'];
 export function page(url, library, local) {
-  if (url === '/') return layout('Home', url, homeContent(collection(library)), local, ['home-motion', 'home-works', 'work-frames']);
+  if (url === '/') return layout('Home', url, homeContent(collection(library), library.documentURL), local, ['home-motion', 'home-works', 'work-frames']);
   if (url === '/articles/' || url === '/notes/') return writingPage(library, local);
   if (url === '/works/') return layout('Works', url, worksContent(local.works), local, ['works', 'work-frames']);
   if (url === '/about/') return layout('About', url, aboutContent(local), local, ['work-frames']);
@@ -58,6 +58,7 @@ export function page(url, library, local) {
 }
 
 function graph(library) {
+  const { documentURL = docURL } = library;
   const docs = collection(library);
   if (!docs.length) return '<p class="muted">まだ記事・公開メモがありません。</p>';
   const positions = new Map(docs.map((doc, i) => {
@@ -79,8 +80,8 @@ function graph(library) {
   }
   return `<div class="graph-stage"><p class="graph-hint">点をつかんで動かすか、「組み直す」で配置を変えられます。</p><div class="graph-controls" aria-label="グラフの拡大・縮小"><button type="button" data-graph-zoom="1.25" aria-label="拡大">＋</button><button type="button" data-graph-zoom="0.8" aria-label="縮小">−</button><button type="button" data-graph-zoom="reset">倍率を戻す</button><button type="button" data-graph-reflow>組み直す</button></div><svg class="graph" data-force-graph viewBox="0 0 700 330" role="group" aria-label="公開ページのつながり">${lines.join('')}${docs.map(doc => {
     const [x, y] = positions.get(doc.id);
-    return `<a data-node href="${docURL(doc.id)}" aria-label="${esc(doc.title)}"><circle cx="${x}" cy="${y}" r="8"/><text x="${x + 12}" y="${y + 4}">${esc([...doc.title].slice(0, 16).join(''))}</text></a>`;
-  }).join('')}</svg></div>${list(docs)}`;
+    return `<a data-node href="${documentURL(doc.id)}" aria-label="${esc(doc.title)}"><circle cx="${x}" cy="${y}" r="8"/><text x="${x + 12}" y="${y + 4}">${esc([...doc.title].slice(0, 16).join(''))}</text></a>`;
+  }).join('')}</svg></div>${list(docs, documentURL)}`;
 }
 
 export async function documentPage(doc, library, local, options = {}) {
