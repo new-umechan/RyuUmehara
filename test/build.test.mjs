@@ -42,7 +42,9 @@ test('public routes, Thoughts graph, links and media are rebuilt from the snapsh
     assert.doesNotMatch(await get(`static/${asset}`), /prefers-reduced-motion/, asset);
   }
   assert.match(await get('static/home-scroll.css'), /data-gpu-pending/);
-  assert.match(await get('static/site.css'), /flex-direction:column/);
+  const siteCSS = await get('static/site.css');
+  assert.match(siteCSS, /flex-direction:column/);
+  assert.match(siteCSS, /\.article-discussion summary\{[^}]*\bcolor:var\(--accent\)/);
   assert.match(await get('static/home-motion.js'), /pointerBox/);
   assert.match(await get('static/home-wave-vector.js'), /pointerBox/);
   assert.equal((home.match(/class="home-work-card(?: works-text-only)?"/g) ?? []).length, 5);

@@ -58,7 +58,7 @@ main.shell:has(.article-layout){padding-bottom:6rem}.blog-grid{display:grid;grid
 .article-reactions button{display:flex;align-items:center;justify-content:center;gap:5px;background:none;border:0;min-width:40px;min-height:40px;color:var(--accent);transition:background-color 160ms ease-out}
 .article-reactions svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:transform 160ms ease-out}
 .article-discussion{margin-block-start:.5rem}
-.article-discussion summary{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding-inline:4px;color:var(--green);font-size:.9rem;font-variant-numeric:tabular-nums;cursor:pointer;list-style:none}
+.article-discussion summary{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding-inline:4px;color:var(--accent);font-size:.9rem;font-variant-numeric:tabular-nums;cursor:pointer;list-style:none}
 .article-discussion summary::-webkit-details-marker{display:none}
 .article-discussion summary svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .article-discussion summary[data-reacted] svg{fill:currentColor}
