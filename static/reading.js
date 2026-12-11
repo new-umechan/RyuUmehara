@@ -1,4 +1,3 @@
-const like = document.querySelector('[data-like]');
 const share = document.querySelector('[data-share]');
 const status = document.querySelector('[data-share-status]');
 const reading = document.querySelector('.article-layout');
@@ -103,20 +102,36 @@ if (toc.length) {
   scheduleLocation();
 }
 
-const key = `chisen:like:${location.pathname}`;
-let liked = false;
-try { liked = localStorage.getItem(key) === '1'; } catch { /* Storage may be unavailable. */ }
-function render() {
-  like.setAttribute('aria-pressed', String(liked));
-  like.querySelector('span').textContent = liked ? '1' : '0';
-}
-if (like) {
-  render();
-  like.addEventListener('click', () => {
-    liked = !liked;
-    try { localStorage.setItem(key, liked ? '1' : '0'); } catch { /* Still works for this view. */ }
-    render();
+const discussion = document.querySelector('[data-discussion-term]');
+// Local previews must not open, or create, live GitHub Discussions.
+if (discussion && location.origin === 'https://new-umechan.github.io' &&
+    location.pathname.startsWith('/RyuUmehara/')) {
+  const client = document.createElement('script');
+  const feedback = discussion.querySelector('[data-discussion-status]');
+  feedback.textContent = 'リアクションとコメントを読み込んでいます。';
+  client.src = 'https://giscus.app/client.js';
+  client.async = true;
+  client.crossOrigin = 'anonymous';
+  Object.assign(client.dataset, {
+    repo: 'new-umechan/RyuUmehara',
+    repoId: 'R_kgDOWO7_-w',
+    category: 'Announcements',
+    categoryId: 'DIC_kwDOWO7_-84DNPAq',
+    mapping: 'specific',
+    term: discussion.dataset.discussionTerm,
+    strict: '1',
+    reactionsEnabled: '1',
+    emitMetadata: '0',
+    inputPosition: 'bottom',
+    theme: 'light',
+    lang: 'ja',
+    loading: 'lazy',
   });
+  client.addEventListener('load', () => { feedback.hidden = true; });
+  client.addEventListener('error', () => {
+    feedback.textContent = 'リアクションとコメントを読み込めませんでした。';
+  });
+  discussion.append(client);
 }
 share?.addEventListener('click', async () => {
   const url = location.href.split('#')[0];

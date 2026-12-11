@@ -57,10 +57,10 @@ main.shell:has(.article-layout){padding-bottom:6rem}.blog-grid{display:grid;grid
 .article-reactions{display:flex;align-items:center;gap:8px;margin-top:var(--block-gap);font-size:.8rem;color:var(--green)}
 .article-reactions button{display:flex;align-items:center;justify-content:center;gap:5px;background:none;border:0;min-width:40px;min-height:40px;color:var(--accent);transition:background-color 160ms ease-out}
 .article-reactions svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:transform 160ms ease-out}
-.article-reactions [aria-pressed=true] svg{fill:currentColor}
+.article-discussion{margin-block-start:1rem}
+.article-discussion [data-discussion-status]{color:var(--soft);font-size:.85rem}
 @media (hover:hover){
   .article-reactions button:hover{background-color:color-mix(in srgb,var(--accent) 14%,transparent)}
-  .article-reactions [data-like]:hover svg{transform:scale(1.12)}
   .article-reactions [data-share]:hover svg{transform:translateY(-2px)}
 }
 .article-guide{color:var(--soft);font-size:.83rem}.article-guide summary{list-style:none;display:grid;place-items:center;width:40px;min-height:40px}.article-guide summary::before{line-height:1}.article-guide summary::-webkit-details-marker{display:none}.article-guide summary::before{content:'‹';font-size:1.2rem}.article-guide[open] summary::before{content:'›'}.guide-content ol{margin:0;padding:0;list-style:none}.guide-content li{margin:.65rem 0}.guide-content nav a,.guide-content nav a:hover{text-decoration:none;color:inherit}.guide-content nav a:is(:hover,:focus-visible){color:var(--ink)}.guide-content nav a[aria-current="location"]{color:var(--accent)}
