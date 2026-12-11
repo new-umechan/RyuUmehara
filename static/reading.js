@@ -106,32 +106,63 @@ const discussion = document.querySelector('[data-discussion-term]');
 // Local previews must not open, or create, live GitHub Discussions.
 if (discussion && location.origin === 'https://new-umechan.github.io' &&
     location.pathname.startsWith('/RyuUmehara/')) {
-  const client = document.createElement('script');
+  const repo = 'new-umechan/RyuUmehara';
+  const giscus = 'https://giscus.app';
+  const control = discussion.querySelector('summary');
+  const count = discussion.querySelector('[data-heart-count]');
   const feedback = discussion.querySelector('[data-discussion-status]');
-  feedback.textContent = 'リアクションとコメントを読み込んでいます。';
-  client.src = 'https://giscus.app/client.js';
-  client.async = true;
-  client.crossOrigin = 'anonymous';
-  Object.assign(client.dataset, {
-    repo: 'new-umechan/RyuUmehara',
-    repoId: 'R_kgDOWO7_-w',
-    category: 'Announcements',
-    categoryId: 'DIC_kwDOWO7_-84DNPAq',
-    mapping: 'specific',
-    term: discussion.dataset.discussionTerm,
-    strict: '1',
-    reactionsEnabled: '1',
-    emitMetadata: '0',
-    inputPosition: 'bottom',
-    theme: 'light',
-    lang: 'ja',
-    loading: 'lazy',
+  feedback.textContent = 'リアクションを読み込んでいます。';
+  let started = false;
+  addEventListener('message', event => {
+    if (event.origin !== giscus) return;
+    const iframe = discussion.querySelector('iframe.giscus-frame');
+    if (!iframe || event.source !== iframe.contentWindow) return;
+    const data = event.data?.giscus?.discussion;
+    if (data?.repository?.nameWithOwner !== repo) return;
+    const heart = data.reactions?.HEART;
+    if (!Number.isSafeInteger(heart?.count) || heart.count < 0) return;
+    count.textContent = String(heart.count);
+    control.setAttribute('aria-label', `ハート ${heart.count} 件。リアクションを開閉`);
+    control.toggleAttribute('data-reacted', heart.viewerHasReacted === true);
   });
-  client.addEventListener('load', () => { feedback.hidden = true; });
-  client.addEventListener('error', () => {
-    feedback.textContent = 'リアクションとコメントを読み込めませんでした。';
-  });
-  discussion.append(client);
+  function loadDiscussion() {
+    if (started) return;
+    started = true;
+    observer.disconnect();
+    const client = document.createElement('script');
+    client.src = `${giscus}/client.js`;
+    client.async = true;
+    client.crossOrigin = 'anonymous';
+    Object.assign(client.dataset, {
+      repo,
+      repoId: 'R_kgDOWO7_-w',
+      category: 'Announcements',
+      categoryId: 'DIC_kwDOWO7_-84DNPAq',
+      mapping: 'specific',
+      term: discussion.dataset.discussionTerm,
+      strict: '1',
+      reactionsEnabled: '1',
+      emitMetadata: '1',
+      inputPosition: 'bottom',
+      theme: 'noborder_light',
+      lang: 'ja',
+    });
+    client.addEventListener('load', () => { feedback.hidden = true; });
+    client.addEventListener('error', () => {
+      feedback.textContent = 'リアクションを読み込めませんでした。';
+    });
+    discussion.append(client);
+  }
+  // Fetch the count as the article footer approaches, even while it is closed.
+  const observer = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting)) loadDiscussion();
+  }, { rootMargin: '250px' });
+  observer.observe(discussion);
+  discussion.addEventListener('toggle', () => { if (discussion.open) loadDiscussion(); });
+  if (new URLSearchParams(location.search).has('giscus')) {
+    discussion.open = true;
+    loadDiscussion();
+  }
 }
 share?.addEventListener('click', async () => {
   const url = location.href.split('#')[0];

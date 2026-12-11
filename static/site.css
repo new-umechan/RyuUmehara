@@ -57,7 +57,12 @@ main.shell:has(.article-layout){padding-bottom:6rem}.blog-grid{display:grid;grid
 .article-reactions{display:flex;align-items:center;gap:8px;margin-top:var(--block-gap);font-size:.8rem;color:var(--green)}
 .article-reactions button{display:flex;align-items:center;justify-content:center;gap:5px;background:none;border:0;min-width:40px;min-height:40px;color:var(--accent);transition:background-color 160ms ease-out}
 .article-reactions svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:transform 160ms ease-out}
-.article-discussion{margin-block-start:1rem}
+.article-discussion{margin-block-start:.5rem}
+.article-discussion summary{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding-inline:4px;color:var(--green);font-size:.9rem;font-variant-numeric:tabular-nums;cursor:pointer;list-style:none}
+.article-discussion summary::-webkit-details-marker{display:none}
+.article-discussion summary svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.article-discussion summary[data-reacted] svg{fill:currentColor}
+.article-discussion .giscus{margin-block-start:.5rem}
 .article-discussion [data-discussion-status]{color:var(--soft);font-size:.85rem}
 @media (hover:hover){
   .article-reactions button:hover{background-color:color-mix(in srgb,var(--accent) 14%,transparent)}
@@ -122,9 +127,10 @@ main.shell:has(.blog-title){padding-bottom:76px}
 .connection-graph{display:block;width:100%;height:auto;overflow:hidden}
 .connection-graph line{stroke:var(--soft);stroke-opacity:.4;stroke-width:1}
 .connection-node-hit{fill:transparent;pointer-events:all}
-.connection-node-dot{fill:var(--soft)}
-.connection-graph .connection-node-unpublished{opacity:.55}
-.connection-graph .connection-edge-unpublished{stroke-opacity:.22}
+.connection-node-dot{fill:var(--ink)}
+.connection-graph .connection-node-unpublished{opacity:.62}
+.connection-graph [data-node].connection-node-unpublished .connection-node-dot{fill:var(--soft)}
+.connection-graph .connection-edge-unpublished{stroke-opacity:.28}
 .connection-graph text{font:500 13px/20px var(--sans);fill:var(--soft);text-anchor:middle}
 .connection-graph :is(.is-active,.is-current,a:hover,a:focus-visible) .connection-node-dot{fill:var(--accent)}
 .connection-graph :is(.is-active,.is-current,a:hover,a:focus-visible) text{fill:var(--ink)}
@@ -133,7 +139,7 @@ main.shell:has(.blog-title){padding-bottom:76px}
 .connection-graph a:focus-visible{outline:1px solid var(--green);outline-offset:3px}
 .blog-network .connection-graph{max-height:min(252px,max(100px,calc(100svh - 235px)))}
 .blog-layout.has-highlight :is([data-blog-node],[data-blog-edge]):not(.is-related){opacity:.45}
-.blog-layout.has-highlight .is-related[data-blog-edge]{stroke-opacity:.55}
+.blog-layout.has-highlight .is-related[data-blog-edge]:not(.connection-edge-unpublished){stroke-opacity:.55}
 .blog-preview,.blog-preview[hidden]{display:none}
 @media(width > 48rem){
   .blog-entries a:is(.is-active,:focus-visible)::before{content:"";position:absolute;inset:0 -10px 0 -16px;border:1px solid var(--soft);border-right:0;border-radius:4px 0 0 4px;pointer-events:none}
