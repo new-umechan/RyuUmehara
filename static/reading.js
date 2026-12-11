@@ -103,12 +103,18 @@ if (toc.length) {
 }
 
 const discussion = document.querySelector('[data-discussion-term]');
+const control = discussion?.querySelector('[data-discussion-toggle]');
+const panel = discussion?.querySelector('#article-discussion-panel');
+function setDiscussionOpen(open) {
+  panel.hidden = !open;
+  control.setAttribute('aria-expanded', String(open));
+}
+control?.addEventListener('click', () => setDiscussionOpen(panel.hidden));
 // Local previews must not open, or create, live GitHub Discussions.
 if (discussion && location.origin === 'https://new-umechan.github.io' &&
     location.pathname.startsWith('/RyuUmehara/')) {
   const repo = 'new-umechan/RyuUmehara';
   const giscus = 'https://giscus.app';
-  const control = discussion.querySelector('summary');
   const count = discussion.querySelector('[data-heart-count]');
   const feedback = discussion.querySelector('[data-discussion-status]');
   feedback.textContent = 'リアクションを読み込んでいます。';
@@ -151,16 +157,16 @@ if (discussion && location.origin === 'https://new-umechan.github.io' &&
     client.addEventListener('error', () => {
       feedback.textContent = 'リアクションを読み込めませんでした。';
     });
-    discussion.append(client);
+    panel.append(client);
   }
   // Fetch the count as the article footer approaches, even while it is closed.
   const observer = new IntersectionObserver(entries => {
     if (entries.some(entry => entry.isIntersecting)) loadDiscussion();
   }, { rootMargin: '250px' });
   observer.observe(discussion);
-  discussion.addEventListener('toggle', () => { if (discussion.open) loadDiscussion(); });
+  control.addEventListener('click', loadDiscussion);
   if (new URLSearchParams(location.search).has('giscus')) {
-    discussion.open = true;
+    setDiscussionOpen(true);
     loadDiscussion();
   }
 }
