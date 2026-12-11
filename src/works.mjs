@@ -7,11 +7,15 @@ const tags = ['Web', 'Java', 'Game', '基盤設計'];
 
 export function workCards({ filterable = false, examples } = {}) {
   const heading = filterable ? 'h2' : 'h3';
-  const cards = examples ? examples.map(image => projects.find(project => project.image === image)).filter(Boolean) : projects;
-  return cards.map(({ image, date, title, tags }, index) => `<li${filterable ? ` data-works-tags="${esc(tags.join(' '))}"` : examples ? '' : ' class="home-work-card"'}>
-<span class="works-media"><img class="works-photo" src="/static/works/${image}.webp" alt="" width="608" height="456"${!filterable || index >= 3 ? ' loading="lazy"' : ''}><img class="works-photo works-photo-color" src="/static/works/color/${image}.webp" alt="" width="608" height="456"${!filterable || index >= 3 ? ' loading="lazy"' : ''}></span>
-<div class="works-caption" data-no-click-ink><time datetime="${date}">${date.replace('-', '.')}</time><${heading}>${esc(title)}</${heading}><p>${tags.map(tag => `<span>#${esc(tag)}</span>`).join('')}</p></div>
-</li>`).join('');
+  const cards = examples ? examples.map(id => projects.find(project => (project.id ?? project.image) === id)).filter(Boolean) : projects;
+  return cards.map(({ image, date, title, tags }, index) => {
+    const classes = [!filterable && !examples && 'home-work-card', !image && 'works-text-only'].filter(Boolean);
+    const lazy = !filterable || index >= 3 ? ' loading="lazy"' : '';
+    const media = image ? `<span class="works-media"><img class="works-photo" src="/static/works/${image}.webp" alt="" width="608" height="456"${lazy}><img class="works-photo works-photo-color" src="/static/works/color/${image}.webp" alt="" width="608" height="456"${lazy}></span>` : '';
+    return `<li${classes.length ? ` class="${classes.join(' ')}"` : ''}${filterable ? ` data-works-tags="${esc(tags.join(' '))}"` : ''}>
+${media}<div class="works-caption" data-no-click-ink><time datetime="${date}">${date.replace('-', '.')}</time><${heading}>${esc(title)}</${heading}><p>${tags.map(tag => `<span>#${esc(tag)}</span>`).join('')}</p></div>
+</li>`;
+  }).join('');
 }
 
 export function worksContent(portfolioUrl) {

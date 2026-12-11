@@ -16,7 +16,7 @@ test('a GitHub Pages build keeps routes and assets under the project URL', async
   assert.equal(await get('.nojekyll'), '');
   const about = await get('about/index.html');
   assert.match(about, /href="\/RyuUmehara\/works\/"/);
-  assert.match(about, /src="\/RyuUmehara\/static\/about-portrait\.jpg"/);
+  assert.match(about, /src="\/RyuUmehara\/static\/about-portrait\.webp"/);
   assert.doesNotMatch(about, /(?:src|href)="\/(?!RyuUmehara\/)/);
   assert.match(await get('articles/index.html'), /href="\/RyuUmehara\/doc\/publish\/articles\/demo\.md\/"/);
   assert.match(await get('doc/publish/articles/demo.md/index.html'), /href="https:\/\/example\.com\/"/);

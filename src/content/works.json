@@ -3,5 +3,5 @@
   { "image": "lenia", "date": "2025-08", "title": "Lenia", "tags": ["Java", "個人開発"] },
   { "image": "kosen-festival", "date": "2025-11", "title": "高専祭 ゲーム展示", "tags": ["PixelArt", "Game"] },
   { "image": "synapse", "date": "2025-05", "title": "メモアプリ Synapse", "tags": ["Web", "DevCamp"] },
-  { "image": "recorder-study", "date": "2025-03", "title": "Tascam DR07X コピー品制作", "tags": ["基盤設計", "組み込み"] }
+  { "id": "recorder-study", "date": "2025-03", "title": "Tascam DR07X コピー品制作", "tags": ["基盤設計", "組み込み"] }
 ]

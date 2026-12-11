@@ -16,7 +16,6 @@ const projects = [
   ['lenia', 'Lenia', '#Java', '#b8c3d2'],
   ['kosen-festival', '高専祭 ゲーム展示', '#Game', '#c6b8cd'],
   ['synapse', 'メモアプリ Synapse', '#Web', '#dfcfac'],
-  ['recorder-study', 'Tascam DR07X コピー品制作', '#基盤設計', '#bfc6d8'],
 ];
 const grid = document.querySelector('[data-samples]');
 const template = document.querySelector('#sample');
@@ -168,7 +167,7 @@ function disengage(card) {
     lastTick = undefined;
   }, 160);
 }
-for (const [id, title, tag, color] of [projects[0], projects[3], projects[4]]) {
+for (const [id, title, tag, color] of [projects[0], projects[3], projects[1]]) {
   const card = document.createElement('button');
   card.type = 'button';
   const media = document.createElement('span');
@@ -222,7 +221,7 @@ const studyGroups = [
 const studyRoot = document.querySelector('[data-wipe-studies]');
 const clamp01 = v => Math.max(0, Math.min(1, v));
 const ease = t => t * t * (3 - 2 * t);
-const studyProjects = [projects[0], projects[3], projects[4]];
+const studyProjects = [projects[0], projects[3], projects[1]];
 
 function studyPaint(card, kind, p, axis, reverse) {
   const color = card.color.style;
@@ -1002,7 +1001,7 @@ for (const [variant, label, description] of frameVariants) {
   sample.append(title, copy, strip, replay);
   frameGrid.append(sample);
 
-  const frameProjects = variant === 'pull' ? studyProjects : [projects[0], projects[3], projects[4], projects[2]];
+  const frameProjects = variant === 'pull' ? studyProjects : [projects[0], projects[3], projects[1], projects[2]];
   const cards = frameProjects.map((project, index) => makeElasticFrame(project, variant, index));
   let recent, token = 0;
   const edgeAlong = (edge, x, y) => edge % 2 ? y : x;

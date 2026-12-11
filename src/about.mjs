@@ -13,7 +13,7 @@ export function aboutContent(site) {
     : paragraphs(history);
   const cards = workCards({ examples: ['recorder-study', 'synapse'] });
   return `<div class="about-page"><div class="page-title"><h1>About</h1></div>
-<div data-no-click-ink><div class="about-intro"><div class="about-images"><img class="about-micrographic" src="/static/about-title-graphic.svg" alt="" width="450" height="250"><img class="about-portrait" src="/static/about-portrait.jpg" alt="Ryu Umehara" width="224" height="222"></div><div class="about-profile"><h2>${esc(site.title)}</h2>${paragraphs(profile)}</div></div>
+<div data-no-click-ink><div class="about-intro"><div class="about-images"><img class="about-portrait" src="/static/about-portrait.webp" alt="Ryu Umehara" width="224" height="222" fetchpriority="high"><img class="about-micrographic" src="/static/about-title-graphic.svg" alt="" width="450" height="250" fetchpriority="low"></div><div class="about-profile"><h2>${esc(site.title)}</h2>${paragraphs(profile)}</div></div>
 ${section('活動', timeline)}${section('このサイトについて', paragraphs(description))}
 <section class="about-works" aria-label="作例">${paragraphs(worksIntro)}
 <ul class="about-work-examples" role="list" data-work-frames>${cards}</ul>

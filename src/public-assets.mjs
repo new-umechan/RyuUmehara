@@ -11,7 +11,7 @@ const fonts = source('assets', 'home-scroll-fonts');
 const workImages = source('assets', 'works');
 const entries = new Map([
   ...['site.css', 'home-scroll.css'].map(name => [name, source(name)]),
-  ...['ru.svg', 'about-portrait.jpg', 'about-micrographic.svg', 'article-interference.svg', 'home-mobile-cover.svg', 'home-mobile-code.svg', 'home-mobile-ru.svg'].map(name => [name, source('assets', name)]),
+  ...['ru.svg', 'about-portrait.webp', 'about-micrographic.svg', 'article-interference.svg', 'home-mobile-cover.svg', 'home-mobile-code.svg', 'home-mobile-ru.svg'].map(name => [name, source('assets', name)]),
   ...['reading.js', 'home-motion.js', 'home-mobile-motion.js', 'home-works.js', 'work-frames.js', 'home-wave-vector.js', 'home-wave-palette.js', 'about-contours.js', 'ru-hover.js', 'click-ink.js', 'blog.js', 'works.js', 'tab-selection.js'].map(name => [name, source('browser', name)]),
   ['katex.css', path.join(katex, 'katex.min.css')],
   ...(await readdir(fonts)).map(name => [name, path.join(fonts, name)]),

@@ -45,7 +45,7 @@ test('public routes, Thoughts graph, links and media are rebuilt from the snapsh
   assert.match(await get('static/site.css'), /flex-direction:column/);
   assert.match(await get('static/home-motion.js'), /pointerBox/);
   assert.match(await get('static/home-wave-vector.js'), /pointerBox/);
-  assert.equal((home.match(/class="home-work-card"/g) ?? []).length, 5);
+  assert.equal((home.match(/class="home-work-card(?: works-text-only)?"/g) ?? []).length, 5);
   assert.match(home, /class="shell site-header home-mobile-header"/);
   assert.match(await get('static/home-scroll.css'), /\.home-work-card:nth-child\(n\+3\)\{display:none\}/);
   assert.match(home, /class="home-top">[^]*<svg class="home-mobile-wave"[^]*class="shell site-header home-mobile-header"/);
@@ -115,20 +115,25 @@ test('public routes, Thoughts graph, links and media are rebuilt from the snapsh
   }
   assert.match(await get('static/tab-selection.js'), /export function tabSelection\(/);
   const photos = [...works.matchAll(/src="\/static\/(works\/[^"]+\.webp)"/g)];
-  assert.equal(photos.length, 10);
+  assert.equal(photos.length, 8);
+  const withoutImage = works.match(/<li class="works-text-only"[^>]*>([^]*?)<\/li>/)?.[1] ?? '';
+  assert.match(withoutImage, /Tascam DR07X コピー品制作/);
+  assert.doesNotMatch(withoutImage, /<img|works-media/);
   assert.match(works, /id="works-grid" role="list" data-work-frames/);
   assert.match(works, /src="\/static\/work-frames\.js"/);
   const basePhotos = photos.map(([, photo]) => photo).filter(photo => !photo.startsWith('works/color/'));
-  assert.equal(basePhotos.length, 5);
+  assert.equal(basePhotos.length, 4);
   for (const photo of basePhotos) assert.ok(photos.some(([, variant]) => variant === photo.replace('works/', 'works/color/')));
   for (const [, photo] of photos) {
     const bytes = await readFile(path.join(output, 'static', photo));
     assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
   }
   const about = await get('about/index.html');
-  assert.match(about, /about-portrait\.jpg/);
-  assert.doesNotMatch(about, /micrographic-hover\.js/);
-  assert.match(about, /class="about-images"><img class="about-micrographic" src="\/static\/about-title-graphic\.svg" alt="" width="450" height="250"><img class="about-portrait"/);
+  assert.match(about, /class="about-images"><img class="about-portrait" src="\/static\/about-portrait\.webp"[^>]+fetchpriority="high"><img class="about-micrographic"/);
+  assert.doesNotMatch(about, /about-portrait\.jpg|micrographic-hover\.js/);
+  const portrait = await readFile(path.join(output, 'static/about-portrait.webp'));
+  assert.equal(portrait.toString('ascii', 8, 12), 'WEBP');
+  assert.ok(portrait.byteLength < 20_000);
   const aboutArt = await get('static/about-title-graphic.svg');
   assert.equal((aboutArt.match(/<path /g) ?? []).length, 24);
   assert.match(aboutArt, /stroke="#573037" stroke-width="0.9"/);
@@ -138,7 +143,7 @@ test('public routes, Thoughts graph, links and media are rebuilt from the snapsh
   assert.match(about, /<dt>2026<\/dt>/);
   assert.match(about, /class="about-works-more" href="\/works\/" aria-label="More — 作品一覧"><span class="about-more-label">More<span class="about-more-arrow" aria-hidden="true">→<\/span><\/span><\/a>/);
   assert.match(about, /src="\/static\/work-frames\.js"/);
-  assert.match(about, /class="about-work-examples" role="list" data-work-frames[^]*recorder-study\.webp[^]*synapse\.webp/);
+  assert.match(about, /class="about-work-examples" role="list" data-work-frames[^]*works-text-only[^]*Tascam DR07X コピー品制作[^]*synapse\.webp/);
   assert.doesNotMatch(about, /紹介文は後から追加|PKM/);
   assert.doesNotMatch((await readdir(output)).join(' '), /snapshot|publish/);
   await rm(path.join(snapshot, note));
