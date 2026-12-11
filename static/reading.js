@@ -69,11 +69,13 @@ if (toc.length) {
   const rendered = toc.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1))));
   const editorTargets = () => {
     const editor = body.querySelector('#editor:not([hidden]) .ProseMirror');
-    return editor ? [...editor.querySelectorAll(':scope > :is(h2,h3,h4)')] : null;
+    return editor ? [...editor.querySelectorAll(':scope > :is(h1,h2,h3,h4)')] : null;
   };
   let frame = 0;
   function updateLocation() {
     frame = 0;
+    // The live editor uses its own outline; these saved anchors are detached.
+    if (!toc[0].isConnected) return;
     const targets = editorTargets() ?? rendered;
     const threshold = Math.min(160, innerHeight * .25);
     let current = -1;
