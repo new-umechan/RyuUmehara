@@ -1,12 +1,13 @@
-:root{color-scheme:light;--paper:#faf9f5;--ink:#232923;--soft:#515b52;--line:#d9ddd3;--green:#315a46;--wash:#ecefe7;--sans:system-ui,"Hiragino Sans",sans-serif;--serif:"Iowan Old Style","Yu Mincho",YuMincho,"Hiragino Mincho ProN",Georgia,serif}
+:root{color-scheme:light;--paper:#faf9f5;--ink:#232923;--soft:#515b52;--line:#d9ddd3;--green:#315a46;--wash:#ecefe7;--serif:"Iowan Old Style","Yu Mincho",YuMincho,"Hiragino Mincho ProN",Georgia,serif}
 *{box-sizing:border-box}body{min-height:100svh;display:flex;flex-direction:column;margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 var(--sans)}a{color:var(--green);text-underline-offset:.22em}a:hover{text-decoration-thickness:2px}a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:4px}.shell{width:min(100% - 3.5rem,62rem);margin-inline:auto}.site-header{padding:1.4rem 0;display:flex;justify-content:space-between;gap:.7rem 2rem;align-items:baseline;flex-wrap:wrap;border-bottom:1px solid var(--line)}.brand{font:600 1.25rem var(--serif);color:var(--ink);text-decoration:none}.site-header nav{display:flex;flex-wrap:wrap;gap:.45rem 1.35rem}.site-header nav a{color:var(--soft);font-size:.85rem;text-decoration:none}.skip{position:absolute;left:1rem;top:-4rem;background:var(--paper);z-index:10}.skip:focus{top:1rem}
 main.shell{flex:1 0 auto;padding-bottom:4rem}.hero{margin:0;border-bottom:1px solid var(--line);padding:clamp(4rem,11vw,8.5rem) 0 clamp(3rem,8vw,6rem)}.eyebrow{font:600 .72rem/1.5 var(--sans);letter-spacing:.15em;text-transform:uppercase;color:var(--green);margin:0 0 .5rem}.hero h1,.doc-title,.page-title h1{font:500 clamp(2.4rem,8vw,5.1rem)/1.16 var(--serif);letter-spacing:-.035em;margin:.35em 0}.hero>p:last-child{font-size:1.04rem;color:var(--soft);margin-bottom:0}.home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem 3.5rem;margin:2.5rem 0 0}.section-heading,.article-top,.page-title{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap}.section-heading h2,.backlinks h2{font:600 1.3rem var(--serif);margin:.35rem 0 1rem}.section-heading>a,.site-footer{font-size:.8rem;color:var(--soft)}.entry-list{list-style:none;padding:0;margin:0}.entry-list li{border-top:1px solid var(--line)}.entry-list li>a{display:flex;justify-content:space-between;gap:1rem;padding:.85rem 0;text-decoration:none;color:var(--ink)}.entry-list li>a:hover{color:var(--green);text-decoration:underline}.entry-list li>a>span{color:var(--green);font-size:.86rem}.muted,.unavailable,.save-status{color:var(--soft)}.page-title{margin:3.3rem 0 2rem}.page-title h1{font-size:clamp(2.3rem,7vw,3.6rem);margin:0}
 .reading,.prose{max-width:44rem}.reading{margin-inline:auto;padding-top:3.5rem}.doc-title{font-size:clamp(2rem,6vw,3.6rem);overflow-wrap:anywhere;margin:.35em 0 .8em}.prose{font:1.07rem/1.95 var(--serif);overflow-wrap:anywhere}.prose h2,.prose h3,.prose h4{line-height:1.4;margin:2em 0 .5em}.prose p,.prose ul,.prose ol{margin:.8em 0 1.3em}.prose img{max-width:100%;height:auto;vertical-align:middle}.prose code,.prose pre{font-family:ui-monospace,monospace;font-size:.88em}.prose code:not(pre code){background:var(--wash);padding:.1em .3em;border-radius:.15em}.prose pre,.prose .katex-display{overflow:auto}.prose pre{padding:1rem;border:1px solid var(--line);background:var(--wash);line-height:1.65}.prose blockquote{margin:1.4rem 0;padding-left:1rem;border-left:2px solid var(--line);color:var(--soft)}.prose table{display:block;max-width:100%;border-collapse:collapse;overflow:auto}.prose th,.prose td{border:1px solid var(--line);padding:.3rem .65rem}.prose hr{border:0;border-top:1px solid var(--line);margin:2rem 0}.backlinks{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line)}.site-footer{border-top:1px solid var(--line);padding-block:1rem 2.5rem;display:flex;gap:1rem;justify-content:space-between}
 button,input,textarea{font:inherit;color:inherit}button,input:not([type=checkbox]),textarea{border:1px solid var(--line);background:#fff;border-radius:.25rem;padding:.4rem .65rem}button,summary{cursor:pointer}button:hover:not(:disabled){border-color:var(--green)}button:disabled{opacity:.55;cursor:default}input[type=search]{display:block;width:min(100%,34rem);margin:.5rem 0}.edit-actions{display:flex;gap:.35rem;flex-wrap:wrap}.edit-actions button{font-size:.85rem}.save-status:empty{display:none}#editor textarea{display:block;width:100%;min-height:52vh;resize:vertical;font: .9rem/1.7 ui-monospace,monospace;padding:1rem}.new form{margin-top:.6rem}.graph{display:block;width:100%;max-width:48rem;background:var(--wash);margin-bottom:2rem}.graph line{stroke:#a3b3a4}.graph circle{fill:var(--green)}.graph text{fill:var(--ink);font-size:14px}.graph a:hover circle,.graph a:focus circle{stroke:var(--ink);stroke-width:3}.change{padding:.5rem 0}.change pre{max-height:20rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--wash);padding:.7rem}.change summary{overflow-wrap:anywhere}#changes{margin-bottom:1rem}
 @media(max-width:40rem){.shell{width:calc(100% - 2rem)}.home-grid{grid-template-columns:1fr}.site-header nav{gap:.45rem .9rem}.reading{padding-top:2.5rem}}
 
-/* A1 reading view: site identity is independent of article typography. */
-:root{--paper:#f2eeee;--ink:#443232;--soft:#6e5b5b;--line:#d8cece;--accent:#e37878;--green:#974545;--wash:#ece5e5;--sans:"Zen Kaku Gothic New",system-ui,"Hiragino Sans",sans-serif}
+/* A1 reading view: site identity is independent of article typography.
+   Try installed Japanese sans faces before the browser's generic fallback. */
+:root{--paper:#f2eeee;--ink:#443232;--soft:#6e5b5b;--line:#d8cece;--accent:#e37878;--green:#974545;--wash:#ece5e5;--sans:"Zen Kaku Gothic New","Yu Gothic",YuGothic,"Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}
 .site-header{align-items:center;border:0;padding-block:clamp(1.5rem,5vw,4rem)}
 ::selection{background:var(--accent);color:var(--paper)}
 /* Text near the pointer shares the same size and Accent as the ru mark. */
@@ -86,7 +87,8 @@ main.shell:has(.article-layout){padding-bottom:6rem}.blog-grid{display:grid;grid
 .guide-exit-overlay{position:fixed;inset:0;overflow:clip;pointer-events:none;z-index:2}.guide-exit{position:absolute;border-left:1px solid var(--line);padding-left:20px}
 .graph-stage .graph{max-width:none;background:none;border-bottom:1px solid var(--line)}.graph-stage .graph circle{fill:var(--ink)}.graph-stage .graph line{stroke:var(--accent);stroke-opacity:.7}.graph-stage .graph a:is(:hover,:focus-visible) circle{fill:var(--accent)}.graph-hint{color:var(--soft);font-size:.85rem}.graph-controls{display:flex;gap:.5rem;justify-content:flex-end;margin-bottom:.65rem}.graph-controls button{background:transparent;font-size:.85rem}
 [data-force-graph] [data-node]{cursor:grab;touch-action:none;user-select:none}[data-force-graph][data-dragging] [data-node]{cursor:grabbing}[data-force-graph][data-dragging] [data-edge]:not(.drag-edge),[data-force-graph][data-dragging] [data-node]:not(.drag-neighbor){opacity:.32}[data-force-graph] .drag-edge{stroke:var(--green);stroke-width:1.8}[data-force-graph] [data-node] circle{stroke:transparent;stroke-width:12;paint-order:stroke fill}
-/* The full Japanese faces handle article text; the smaller Latin faces below override their range. */
+/* Keep text readable during a slow fetch and swap to Zen when it arrives. The
+   full Japanese faces handle article text; the Latin faces override their range. */
 @font-face{font-family:"Zen Kaku Gothic New";src:url("./zen-kaku-gothic-new-regular.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Zen Kaku Gothic New";src:url("./zen-kaku-gothic-new-medium.woff2") format("woff2");font-weight:500;font-display:swap}
 /* Cover every Latin letter in the shared nav and Thoughts title with one face. */
@@ -106,20 +108,17 @@ a:is([data-nav-hover],:focus-visible) > [data-nav-label]::after{transform:scaleX
 a:focus-visible:not([data-nav-hover]) > [data-nav-label]::after{transform-origin:center}
 @media(forced-colors:active){[data-nav-label]::after,[aria-current="page"] > [data-nav-label]::before{background:LinkText}}
 main.shell:has(.blog-title){padding-bottom:76px}
-/* Zen Kaku Gothic New Medium, subset: ASCII, kana and JIS X 0208 level 1 kanji. */
-@font-face{font-family:"Thoughts Zen";src:url("./zen-kaku-gothic-new-thoughts-medium.woff2") format("woff2");font-weight:500;font-display:swap}
-.blog-title,.blog-layout{--thoughts-medium:var(--sans)}
 .blog-title{display:block;margin:0 0 clamp(29px,3.3vw,42px)}
-.blog-title h1{font:500 clamp(2.25rem,4.1vw,3rem)/1.3125 var(--thoughts-medium);letter-spacing:normal}
-.blog-title p{margin:12px 0 0;font:500 17px/1.8 var(--thoughts-medium);color:#6f5858}
+.blog-title h1{font:400 clamp(2.25rem,4.1vw,3rem)/1.3125 var(--sans);letter-spacing:normal}
+.blog-title p{margin:12px 0 0;font:400 17px/1.8 var(--sans);color:#6f5858}
 .blog-layout{display:grid;grid-template-columns:minmax(0,474fr) minmax(0,489fr);gap:19px;align-items:start}
 .blog-list{grid-area:1/1;min-width:0}
 .blog-layout .blog-network{grid-area:1/2}
 .blog-mobile-heading{display:none}
 .blog-entries{list-style:none;padding:0 0 0 2px;margin:0}
 .blog-entries a{position:relative;min-height:60px;padding:17px clamp(8px,3.125vw,40px) 18px 0;display:grid;grid-template-columns:clamp(72px,6.1vw,78px) minmax(0,1fr);align-items:start;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
-.blog-entry-date{font:500 13px/19px var(--thoughts-medium);padding-top:4px;color:#6f5858;white-space:nowrap}
-.blog-entry-title{font:500 17px/25px var(--thoughts-medium)}
+.blog-entry-date{font:400 13px/19px var(--sans);padding-top:4px;color:#6f5858;white-space:nowrap}
+.blog-entry-title{font:400 17px/25px var(--sans)}
 .blog-network{--blog-divider:rgb(110 91 91 / .38);position:sticky;top:24px;min-width:0;min-height:clamp(316px,34vw,428px);padding-left:19px}
 .blog-network::before{content:"";position:absolute;inset:0 auto 0 0;width:1px;background:linear-gradient(to bottom,var(--blog-divider) var(--blog-divider-start,100%),transparent var(--blog-divider-start,100%) var(--blog-divider-end,100%),var(--blog-divider) var(--blog-divider-end,100%));pointer-events:none}
 .connection-graph{display:block;width:100%;height:auto;overflow:hidden}
@@ -129,7 +128,7 @@ main.shell:has(.blog-title){padding-bottom:76px}
 .connection-graph .connection-node-unpublished{opacity:.62}
 .connection-graph [data-node].connection-node-unpublished .connection-node-dot{fill:var(--soft)}
 .connection-graph .connection-edge-unpublished{stroke-opacity:.28}
-.connection-graph text{font:500 13px/20px var(--sans);fill:var(--soft);text-anchor:middle}
+.connection-graph text{font:400 13px/20px var(--sans);fill:var(--soft);text-anchor:middle}
 .connection-graph :is(.is-active,.is-current,a:hover,a:focus-visible) .connection-node-dot{fill:var(--accent)}
 .connection-graph :is(.is-active,.is-current,a:hover,a:focus-visible) text{fill:var(--ink)}
 .connection-graph .connection-node-secondary:not(:is(.is-active,:hover,:focus-visible)) text{visibility:hidden}
@@ -142,8 +141,8 @@ main.shell:has(.blog-title){padding-bottom:76px}
 @media(width > 48rem){
   .blog-entries a:is(.is-active,:focus-visible)::before{content:"";position:absolute;inset:0 -10px 0 -16px;border:1px solid var(--soft);border-right:0;border-radius:4px 0 0 4px;pointer-events:none}
   .blog-preview:not([hidden]){display:block;--preview-lines:6;--preview-tail-lines:4;margin-top:21px;padding-inline-start:22px;color:var(--ink);overflow-wrap:anywhere}
-  .blog-preview h2{font:500 26px/36px var(--thoughts-medium);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:0 0 16px}
-  .blog-preview p{font:500 16px/23px var(--thoughts-medium);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--preview-lines);overflow:hidden;margin:0}
+  .blog-preview h2{font:400 26px/36px var(--sans);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:0 0 16px}
+  .blog-preview p{font:400 16px/23px var(--sans);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--preview-lines);overflow:hidden;margin:0}
   .blog-preview p + p{-webkit-line-clamp:var(--preview-tail-lines);margin-top:12px;color:var(--soft);mask-image:linear-gradient(#000 68%,#0009)}
 }
 @media(width > 48rem) and (max-height:44rem){.blog-preview:not([hidden]){--preview-lines:4;--preview-tail-lines:3}}
@@ -278,7 +277,7 @@ main.shell:has(.about-page){padding-bottom:clamp(50px,10vw,128px)}
   .blog-network{position:static;min-height:0;padding:0}
   .blog-network::before{display:none}
   .blog-network .connection-graph{max-height:none}
-  .blog-mobile-heading{display:block;font-weight:500;margin:0}
+  .blog-mobile-heading{display:block;font-weight:400;margin:0}
   .blog-list-heading{font-size:20px;line-height:28px;margin-bottom:16px}
 }
 /* Confirmed Figma mobile frames: 390px, with 24px content gutters. */
