@@ -107,7 +107,7 @@
 .home-updates li:nth-child(3){--dot-y:1px}
 .home-updates li::before{content:"";position:absolute;top:var(--dot-y);left:0;width:7px;height:7px;border-radius:50%;background:var(--accent);transform:translate(-50%,-50%);pointer-events:none}
 .home-updates a{display:grid;gap:8px;color:var(--ink);font:500 17px/25px var(--sans);text-decoration:none;overflow-wrap:anywhere}
-.home-updates a:is(:hover,:focus-visible){text-decoration:underline}
+.home-updates a:is(:hover,:focus-visible) > span{text-decoration:underline}
 .home-updates time{color:var(--soft);font:500 13px/19px var(--sans)}
 @media(max-width:40rem){
   .home-writing-heading svg{margin-inline-end:10px}

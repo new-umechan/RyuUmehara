@@ -136,7 +136,7 @@ test('public routes, Thoughts graph, links and media are rebuilt from the snapsh
   assert.match(about, /<div data-no-click-ink><div class="about-intro">/);
   assert.match(about, /class="about-timeline"/);
   assert.match(about, /<dt>2026<\/dt>/);
-  assert.match(about, /class="about-works-more" href="\/works\/" aria-label="More — 作品一覧">More<span aria-hidden="true">→<\/span><\/a>/);
+  assert.match(about, /class="about-works-more" href="\/works\/" aria-label="More — 作品一覧"><span class="about-more-label">More<span class="about-more-arrow" aria-hidden="true">→<\/span><\/span><\/a>/);
   assert.match(about, /src="\/static\/work-frames\.js"/);
   assert.match(about, /class="about-work-examples" role="list" data-work-frames[^]*tascam-dr07x\.webp[^]*synapse\.webp/);
   assert.doesNotMatch(about, /紹介文は後から追加|PKM/);

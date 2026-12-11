@@ -20,6 +20,7 @@ button,input,textarea{font:inherit;color:inherit}button,input:not([type=checkbox
 }
 /* Mask only the inner mark so the link keeps its keyboard focus outline. */
 .brand{display:block;width:36px;height:26px;color:var(--ink)}
+.site-header .brand-accent{color:var(--accent)}
 .site-ru-mask,.home-ru-mask{display:block;position:relative;width:100%;height:100%;background:currentColor;mask:url("./ru.svg") center/contain no-repeat;pointer-events:none}
 :is(.site-ru-mask,.home-ru-mask)::after{content:"";position:absolute;left:var(--ink-x,50%);top:var(--ink-y,50%);width:calc(2 * var(--pointer-ink-radius));aspect-ratio:1;border-radius:50%;background:var(--accent);transform:translate(-50%,-50%) scale(var(--ru-scale,1));opacity:0;transition:opacity 120ms ease-out,transform var(--ru-expand-duration) ease-out}
 :is(.site-ru-mask,.home-ru-mask)[data-ink-active]::after,a:is(:focus-visible,[data-ru-activating]) > :is(.site-ru-mask,.home-ru-mask)::after{opacity:1}
@@ -246,8 +247,9 @@ main.shell:has(.about-page){padding-bottom:clamp(50px,10vw,128px)}
 .about-work-examples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;list-style:none;margin:0;padding:0}
 .about-work-examples .works-caption p{white-space:normal;margin:8px 0 0}
 .about-works-more{display:inline-flex;align-items:center;gap:13px;min-width:96px;min-height:48px;margin-top:20px;color:var(--ink);font:500 17px/26px var(--sans);text-decoration:none}
-.about-works-more span{font-size:20px}
-.about-works-more:is(:hover,:focus-visible){text-decoration:underline}
+.about-more-label{position:relative;display:inline-flex;align-items:center;gap:13px}
+.about-more-arrow{font-size:20px}
+.about-works-more:is(:hover,:focus-visible) .about-more-label::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:currentColor}
 @media(max-width:48rem){
   .blog-layout{grid-template-columns:minmax(0,1fr);gap:42px}
   .blog-list,.blog-layout .blog-network{grid-area:auto}

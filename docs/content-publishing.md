@@ -38,4 +38,6 @@ GitHub は公開リポジトリなので、push した原文・画像はデプ�
 
 ## 3. 同じ `dist/` をデプロイする
 
-[Cloudflare の手順](deploy.md)に沿って、`pnpm run deploy --input "$RELEASE/dist"` に確認済みのパスを指定します。GitHub に送るのは原稿・画像のコピー、Cloudflare に送るのは静的出力だけです。`memo` リポジトリ全体、Vault、下書き、編集用サーバーは公開しません。
+[GitHub Pages](deploy-pages.md) に出す場合は、確認済みの公開原稿から Pages 向けにビルドし、公開時と同じパスでその出力を確認してから `gh-pages` に送ります。
+
+[Cloudflare に出す場合](deploy.md)は、`pnpm run deploy --input "$RELEASE/dist"` に chisen で確認した出力を指定します。どちらの場合も、配信するのは静的出力だけです。`memo` リポジトリ全体、Vault、下書き、編集用サーバーは公開しません。

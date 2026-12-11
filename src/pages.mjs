@@ -11,11 +11,11 @@ import { aboutContent } from './about.mjs';
 const sorted = docs => [...docs].sort((a, b) => a.title.localeCompare(b.title, 'ja'));
 const collection = library => sorted(library.docs.values()).filter(doc => isPublicDocument(doc.id));
 
-function layout(title, current, body, local, modules = [], math = false, { assetBase = '/static', scripts = [], styles = [], navigation = menu } = {}) {
+function layout(title, current, body, local, modules = [], math = false, { assetBase = '/static', scripts = [], styles = [], navigation = menu, accentBrand = false } = {}) {
   const home = current === '/' && title === 'Home';
   const hero = home ? homeHero({ title: local.title === 'Ryu Umehara' ? 'Ryu<br>Umehara' : esc(local.title) }) : '';
   const headerTag = home ? 'div' : 'header';
-  const header = `<${headerTag} class="shell site-header${home ? ' home-mobile-header' : ''}"><a class="brand" href="/" aria-label="${esc(local.title)} — ホーム"><span class="site-ru-mask" aria-hidden="true"></span>${home ? '<span class="home-mobile-ru-flight" aria-hidden="true"></span>' : ''}</a>
+  const header = `<${headerTag} class="shell site-header${home ? ' home-mobile-header' : ''}"><a class="brand${accentBrand ? ' brand-accent' : ''}" href="/" aria-label="${esc(local.title)} — ホーム"><span class="site-ru-mask" aria-hidden="true"></span>${home ? '<span class="home-mobile-ru-flight" aria-hidden="true"></span>' : ''}</a>
 <nav aria-label="メイン" data-no-click-ink>${navigation.map(([url, name]) => `<a href="${url}"${current === url ? ' aria-current="page"' : ''}><span data-nav-label>${name}</span></a>`).join('')}</nav></${headerTag}>`;
   const top = home ? `<header class="home-top">${hero}${header}</header>` : header;
   return `<!doctype html>

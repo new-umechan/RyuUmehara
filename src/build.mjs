@@ -50,7 +50,8 @@ async function readSnapshot(input) {
   return files;
 }
 
-export async function buildSite({ snapshot, empty = false, output = path.join(root, 'dist'), config } = {}) {
+export async function buildSite({ snapshot, empty = false, output = path.join(root, 'dist'), config, basePath = '' } = {}) {
+  if (basePath && !/^\/[A-Za-z0-9_-][A-Za-z0-9._-]*$/.test(basePath)) throw new Error('Use a single URL segment for --base-path (e.g. /RyuUmehara).');
   if (Boolean(snapshot) === empty) throw new Error('--snapshot <chisen の出力先> または --empty を指定してください。');
   const destination = path.resolve(output);
   if (snapshot && (inside(destination, await realpath(snapshot)) || inside(await realpath(snapshot), destination))) {
@@ -62,6 +63,13 @@ export async function buildSite({ snapshot, empty = false, output = path.join(ro
   await mkdir(path.dirname(destination), { recursive: true });
   const stage = await mkdtemp(path.join(path.dirname(destination), '.dist-'));
   async function put(name, bytes) {
+    if (basePath && name.endsWith('.html')) {
+      // Match parsed-shaped opening tags only, not literal markup examples in article text.
+      bytes = bytes.replace(/<[a-z][\w:-]*(?:[^"'<>]|"[^"]*"|'[^']*')*>/gi, tag =>
+        tag.replace(/(\s(?:href|src)\s*=\s*["'])\/(?!\/)/gi, `$1${basePath}/`));
+    } else if (basePath && name.endsWith('.css')) {
+      bytes = String(bytes).replace(/(url\(\s*["']?)\/(?!\/)/gi, `$1${basePath}/`);
+    }
     const file = path.join(stage, name);
     await mkdir(path.dirname(file), { recursive: true });
     await writeFile(file, bytes);
@@ -73,6 +81,7 @@ export async function buildSite({ snapshot, empty = false, output = path.join(ro
     for (const name of publicAssetNames) await put(`static/${name}`, await publicAsset(name));
     await put('static/about-title-graphic.svg', aboutArt());
     await put('_headers', `/*\n  Content-Security-Policy: ${contentPolicy}\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: same-origin\n`);
+    if (basePath) await put('.nojekyll', ''); // GitHub Pages serves these files as built.
     await rm(destination, { recursive: true, force: true });
     await rename(stage, destination);
     return destination;
@@ -82,6 +91,8 @@ export async function buildSite({ snapshot, empty = false, output = path.join(ro
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { values } = parseArgs({ options: { snapshot: { type: 'string' }, empty: { type: 'boolean' } } });
-  console.log(await buildSite(values));
+  const { values: { ['base-path']: basePath, ...values } } = parseArgs({ options: {
+    snapshot: { type: 'string' }, empty: { type: 'boolean' }, output: { type: 'string' }, 'base-path': { type: 'string' },
+  } });
+  console.log(await buildSite({ ...values, basePath }));
 }

@@ -5,4 +5,5 @@
 /content/snapshot/.publish-*/
 /.env
 /.env.*
+/.yomiyasu/
 .DS_Store

@@ -17,7 +17,7 @@ export function aboutContent(site) {
 ${section('活動', timeline)}${section('このサイトについて', paragraphs(description))}
 <section class="about-works" aria-label="作例">${paragraphs(worksIntro)}
 <ul class="about-work-examples" role="list" data-work-frames>${cards}</ul>
-<a class="about-works-more" href="/works/" aria-label="More — 作品一覧">More<span aria-hidden="true">→</span></a>
+<a class="about-works-more" href="/works/" aria-label="More — 作品一覧"><span class="about-more-label">More<span class="about-more-arrow" aria-hidden="true">→</span></span></a>
 </section>
 </div></div>`;
 }
