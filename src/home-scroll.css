@@ -95,7 +95,7 @@
 .home-work-more{display:flex;flex:0 0 160px}
 .home-work-more a{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:100%;border:1px solid rgb(110 91 91 / .45);border-radius:4px;color:var(--ink);text-decoration:none;font:500 20px/31px var(--sans)}
 .home-work-more svg{width:8px;height:16px}
-.home-writing{--sans:"Thoughts Zen","Zen Kaku Gothic New",system-ui,"Hiragino Sans",sans-serif;margin:0 var(--home-gutter)}
+.home-writing{margin:0 var(--home-gutter)}
 .home-writing-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:48px}
 .home-writing-heading svg{flex:none;margin-inline-end:30px}
 .home-work-more a:is(:hover,:focus-visible),.home-works-heading a:is(:hover,:focus-visible),.home-writing-heading:is(:hover,:focus-visible) svg{color:var(--accent)}

@@ -1,3 +1,4 @@
+import { initHomeHandoff } from './home-handoff.js';
 import { initMobileHomeMotion } from './home-mobile-motion.js';
 
 const art = document.querySelector('.site-home .scroll-art');
@@ -19,14 +20,15 @@ const ends = [...document.querySelectorAll('.scroll-nav-destination > span')];
 const clamp = n => Math.min(1, Math.max(0, n));
 const mix = (a, b, t) => a + (b - a) * t;
 const smooth = n => { const t = clamp(n); return t * t * (3 - 2 * t); };
+const handoffStart = 14;
 const mobileHome = matchMedia('(max-width: 34rem)');
-initMobileHomeMotion(art, hero, mobileHome);
+const mobileRange = initMobileHomeMotion(art, hero, mobileHome);
 let renderer, rendererRequested = false, rendererFailed = false, geometry, vectorState, frame = 0, startTime, dirty = true;
 let hoverMode;
 const hover = { pointer: null, pressId: null, press: 0, active: false, mix: 0, x: 0, y: 0, xSlow: 0, ySlow: 0, lastTime: 0 };
 
 function syncPending() {
-    const pending = !mobileHome.matches && !renderer && !rendererFailed && scrollY > 14;
+    const pending = !mobileHome.matches && !renderer && !rendererFailed && scrollY > handoffStart;
     art.toggleAttribute('data-gpu-pending', pending);
 }
 
@@ -119,15 +121,18 @@ function measure() {
     return { x: left + scrollX, y: top + scrollY, width };
   };
   const headerTop = parseFloat(getComputedStyle(destination.parentElement).scrollMarginTop);
-  return { first: relative(origin), last: documentPosition(destination), from: starts.map(relative), to: ends.map(documentPosition), headerTop };
+  const last = documentPosition(destination);
+  return {
+    first: relative(origin), last, from: starts.map(relative), to: ends.map(documentPosition),
+    start: handoffStart, end: Math.max(160, last.y - headerTop),
+  };
 }
 
 function scrollLayout() {
-  const { first, last, from, to, headerTop } = geometry ??= measure();
+  const { first, last, from, to, start, end } = geometry ??= measure();
   const box = art.getBoundingClientRect();
   const x = box.left + scrollX, y = box.top + scrollY;
-  const end = Math.max(160, last.y - headerTop);
-  const progress = clamp((scrollY - 14) / (end - 14));
+  const progress = clamp((scrollY - start) / (end - start));
   const travel = smooth((progress - .34) / .66);
   const lift = Math.min(innerHeight * .1, 84) * clamp(scrollY / (end * .66));
   const after = Math.max(0, scrollY - end);
@@ -264,3 +269,4 @@ function applyHomeMode() {
 }
 mobileHome.addEventListener('change', applyHomeMode);
 applyHomeMode();
+initHomeHandoff(mobileHome, () => mobileHome.matches ? mobileRange() : geometry ??= measure());

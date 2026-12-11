@@ -43,8 +43,8 @@ main.shell:has(.article-layout){padding-bottom:6rem}.blog-grid{display:grid;grid
 .article-layout .prose blockquote{padding:.35rem 0 .35rem 1.2rem;border-color:var(--accent);border-width:3px;color:var(--ink)}.article-layout .prose blockquote p:first-child{margin-top:0}.article-layout .prose blockquote p:last-child{margin-bottom:0}
 .article-layout .prose hr{display:grid;place-items:center;block-size:2rem;padding:0;border:0;background:transparent;color:var(--accent);font:500 1.125rem/1 var(--sans);letter-spacing:.04em}.article-layout .prose hr::after{content:'＊　＊　＊'}
 /* Use the deeper accent for small text and the shared Accent for the underline. */
-.article-layout .prose :is(.wiki-link.unavailable,em > strong:only-child,strong > em:only-child){color:var(--green)}
-.article-layout .prose :is(a,.editor-wikilink){color:var(--accent);text-decoration-color:currentColor}
+.article-layout .prose :is(em > strong:only-child,strong > em:only-child){color:var(--green)}
+.article-layout .prose :is(a,.wiki-link,.editor-wikilink){color:var(--accent);text-decoration-color:currentColor}
 .code-sample,.article-note,.article-link-card{border:1px solid var(--accent);border-radius:8px}.code-sample{position:relative;padding:.75rem 1rem}.code-sample figcaption{position:absolute;left:12px;top:0;transform:translateY(-50%);padding-inline:6px;background:var(--paper);color:var(--soft);font:11px/1.4 ui-monospace,monospace}.article-layout .prose .code-sample pre{border:0;background:transparent!important;margin:0;padding:.4rem 0}
 .article-note{padding:14px 18px}.article-note .note-label{color:var(--green);font-size:.82rem}.article-note p:first-of-type{margin-top:.4rem}.article-note p:last-child{margin-bottom:0}
 .article-link-card{display:flex;align-items:center;gap:20px;padding:18px 20px;border-color:var(--line);text-decoration:none;color:var(--ink)}.article-link-card:hover{border-color:var(--accent)}.link-thumbnail{display:grid;place-items:center;flex:0 0 96px;aspect-ratio:4/3;background:var(--wash);color:var(--soft);border-radius:4px}.article-link-card small{display:block;color:var(--soft)}
@@ -71,6 +71,7 @@ main.shell:has(.article-layout){padding-bottom:6rem}.blog-grid{display:grid;grid
 .guide-exit-overlay{position:fixed;inset:0;overflow:clip;pointer-events:none;z-index:2}.guide-exit{position:absolute;border-left:1px solid var(--line);padding-left:20px}
 .graph-stage .graph{max-width:none;background:none;border-bottom:1px solid var(--line)}.graph-stage .graph circle{fill:var(--ink)}.graph-stage .graph line{stroke:var(--accent);stroke-opacity:.7}.graph-stage .graph a:is(:hover,:focus-visible) circle{fill:var(--accent)}.graph-hint{color:var(--soft);font-size:.85rem}.graph-controls{display:flex;gap:.5rem;justify-content:flex-end;margin-bottom:.65rem}.graph-controls button{background:transparent;font-size:.85rem}
 [data-force-graph] [data-node]{cursor:grab;touch-action:none;user-select:none}[data-force-graph][data-dragging] [data-node]{cursor:grabbing}[data-force-graph][data-dragging] [data-edge]:not(.drag-edge),[data-force-graph][data-dragging] [data-node]:not(.drag-neighbor){opacity:.32}[data-force-graph] .drag-edge{stroke:var(--green);stroke-width:1.8}[data-force-graph] [data-node] circle{stroke:transparent;stroke-width:12;paint-order:stroke fill}
+/* The full Japanese faces handle article text; the smaller Latin faces below override their range. */
 @font-face{font-family:"Zen Kaku Gothic New";src:url("./zen-kaku-gothic-new-regular.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Zen Kaku Gothic New";src:url("./zen-kaku-gothic-new-medium.woff2") format("woff2");font-weight:500;font-display:swap}
 /* Cover every Latin letter in the shared nav and Thoughts title with one face. */
@@ -92,7 +93,7 @@ a:focus-visible:not([data-nav-hover]) > [data-nav-label]::after{transform-origin
 main.shell:has(.blog-title){padding-bottom:76px}
 /* Zen Kaku Gothic New Medium, subset: ASCII, kana and JIS X 0208 level 1 kanji. */
 @font-face{font-family:"Thoughts Zen";src:url("./zen-kaku-gothic-new-thoughts-medium.woff2") format("woff2");font-weight:500;font-display:swap}
-.blog-title,.blog-layout{--thoughts-medium:"Thoughts Zen",var(--sans)}
+.blog-title,.blog-layout{--thoughts-medium:var(--sans)}
 .blog-title{display:block;margin:0 0 clamp(29px,3.3vw,42px)}
 .blog-title h1{font:500 clamp(2.25rem,4.1vw,3rem)/1.3125 var(--thoughts-medium);letter-spacing:normal}
 .blog-title p{margin:12px 0 0;font:500 17px/1.8 var(--thoughts-medium);color:#6f5858}
@@ -110,7 +111,7 @@ main.shell:has(.blog-title){padding-bottom:76px}
 .connection-graph line{stroke:var(--soft);stroke-opacity:.4;stroke-width:1}
 .connection-node-hit{fill:transparent;pointer-events:all}
 .connection-node-dot{fill:var(--soft)}
-.connection-graph text{font:500 13px/20px "Thoughts Zen",var(--sans);fill:var(--soft);text-anchor:middle}
+.connection-graph text{font:500 13px/20px var(--sans);fill:var(--soft);text-anchor:middle}
 .connection-graph :is(.is-active,.is-current,a:hover,a:focus-visible) .connection-node-dot{fill:var(--accent)}
 .connection-graph :is(.is-active,.is-current,a:hover,a:focus-visible) text{fill:var(--ink)}
 .connection-graph .connection-node-secondary:not(:is(.is-active,:hover,:focus-visible)) text{visibility:hidden}
@@ -149,9 +150,8 @@ main.shell:has(.blog-title){padding-bottom:76px}
 }
 .article-cover:is([data-title-lines="1"],[data-title-lines="2"]) + #reading-body{margin-top:clamp(1rem,2.5vw,1.75rem)}
 /* The Works subset includes the Japanese glyphs in the project captions. */
-@font-face{font-family:"Works Zen";src:url("./zen-kaku-gothic-new-works-medium.woff2") format("woff2");font-weight:500;font-display:swap}
 main.shell:has([data-works]){width:min(calc(100% - 2rem),992px);padding-bottom:clamp(48px,6vw,77px)}
-.works-page{--sans:"Works Zen","Zen Kaku Gothic New",system-ui,"Hiragino Sans",sans-serif;padding-top:1px}
+.works-page{padding-top:1px}
 .works-page .page-title{margin:0 0 clamp(28px,4vw,44px)}
 .works-page .page-title h1{font:500 clamp(2.25rem,4.5vw,3rem)/1.3125 var(--sans);letter-spacing:normal}
 .works-filters{position:relative;display:flex;flex-wrap:wrap;gap:0 12px;width:fit-content;max-width:100%;margin-bottom:28px}
@@ -181,7 +181,7 @@ main.shell:has([data-works]){width:min(calc(100% - 2rem),992px);padding-bottom:c
 .works-photo-color{position:absolute;inset:0;height:100%;opacity:0;transition:opacity 240ms cubic-bezier(.2,.7,.3,1)}
 @media(hover:hover){.works-media:hover .works-photo-color{opacity:1}}
 .works-caption{margin-top:16px;overflow-wrap:anywhere}
-.works-text-only .works-caption{margin-top:0;padding-top:12px;border-top:1px solid var(--line)}
+.works-no-image{display:grid;place-items:center;width:100%;aspect-ratio:4/3;border:1px solid var(--line);border-radius:4px;color:var(--soft);font:500 .875rem/1.4 var(--sans);letter-spacing:.04em}
 .works-caption time{display:block;font:500 13px/17px var(--sans)}
 .works-caption :is(h2,h3){margin:0;font:500 18px/25px var(--sans)}
 .works-caption p{display:flex;flex-wrap:wrap;gap:0 14px;margin:8px 0 0;font:500 14px/19px var(--sans)}
@@ -226,7 +226,7 @@ main.shell:has([data-works]){width:min(calc(100% - 2rem),992px);padding-bottom:c
 
 /* About ｜ A1・中央560 px (134:4820). */
 main.shell:has(.about-page){padding-bottom:clamp(50px,10vw,128px)}
-.about-page{--sans:"Thoughts Zen","Zen Kaku Gothic New",system-ui,"Hiragino Sans",sans-serif;width:min(100%,560px);margin:1px auto 0;font:500 15px/1.8 var(--sans)}
+.about-page{width:min(100%,560px);margin:1px auto 0;font:500 15px/1.8 var(--sans)}
 .about-page .page-title{margin:0 0 clamp(70px,10.16vw,130px)}
 .about-page .page-title h1{font:500 clamp(2rem,4.5vw,48px)/1.3125 var(--sans);letter-spacing:normal}
 .about-intro{isolation:isolate;display:grid;grid-template-columns:244px minmax(0,1fr);align-items:center;column-gap:clamp(20px,2.42vw,31px);margin:0 0 clamp(72px,10.16vw,130px)}

@@ -16,7 +16,7 @@ const basename = name => path.posix.basename(name).replace(/\.md$/i, '');
 const parser = unified().use(remarkParse).use(remarkGfm).use(remarkMath).use(remarkFrontmatter);
 const unavailable = '筆者の外部脳には存在しますが、インターネット上には存在しません。';
 export const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const wikilinks = /(!?)\[\[([^\[\]\n]+)\]\]/g;
+const wikilinks = /(!?)\[\[([^\[\]\r\n]+)\]\]/g;
 const text = value => ({ type: 'text', value });
 
 // A date is optional; never infer one from the snapshot or filesystem timestamp.
@@ -35,11 +35,20 @@ export function makeLibrary(names, documents) {
     short.set(key, short.has(key) ? null : id);
   }
   const docs = new Map();
+  const headings = new Map();
   for (const [id, source] of documents) {
     const tree = parser.parse(source);
     const first = tree.children.find(node => node.type !== 'yaml');
     const title = first?.type === 'heading' && first.depth === 1 ? toString(first) : basename(id);
     const date = tree.children[0]?.type === 'yaml' ? writtenDate(tree.children[0]) : undefined;
+    const ids = new Set();
+    const slugger = new GithubSlugger();
+    visit(tree, 'heading', node => {
+      const id = `h-${slugger.slug(toString(node))}`;
+      ids.add(id);
+      node.data = { hProperties: { id } };
+    });
+    headings.set(id, ids);
     docs.set(id, { id, source, title, tree, date });
   }
   const links = new Map();
@@ -59,8 +68,6 @@ export function makeLibrary(names, documents) {
   }
 
   function transform(tree, id, edges) {
-    const slugger = new GithubSlugger();
-    visit(tree, 'heading', node => { node.data = { hProperties: { id: `h-${slugger.slug(toString(node))}` } }; });
     const definitions = new Map();
     visit(tree, 'definition', node => definitions.set(node.identifier, node));
     visit(tree, (node, i, parent) => {
@@ -77,15 +84,19 @@ export function makeLibrary(names, documents) {
         for (const match of node.value.matchAll(wikilinks)) {
           const [raw, embed, inner] = match;
           const [target, alias] = inner.split('|');
-          const [file, anchor] = target.trim().split('#');
+          const anchorAt = target.indexOf('#');
+          const file = (anchorAt < 0 ? target : target.slice(0, anchorAt)).trim();
+          const anchor = anchorAt < 0 ? '' : target.slice(anchorAt + 1).trim();
           if (!file && !anchor) continue;
           const dest = file ? resolve(id, file, true) : id;
           const label = alias?.trim() || (file ? basename(file) : anchor);
-          const tail = anchor ? `#h-${encodeURIComponent(slug(anchor))}` : '';
+          const fragment = anchor && `h-${slug(anchor)}`;
+          const tail = fragment ? `#${encodeURIComponent(fragment)}` : '';
+          const missingHeading = fragment && headings.has(dest) && !headings.get(dest).has(fragment);
           next.push(text(node.value.slice(cursor, match.index)));
           if (dest && embed && imageType(dest)) {
             next.push({ type: 'image', url: assetURL(dest), alt: label, data: { transformed: true } });
-          } else if (dest && isNote(dest) && !embed) {
+          } else if (dest && isNote(dest) && !embed && !missingHeading) {
             if (dest !== id) edges.add(dest);
             next.push({ type: 'link', url: `${docURL(dest)}${tail}`, children: [text(label)], data: { transformed: true, hProperties: { className: ['wiki-link'] } } });
           } else {

@@ -11,7 +11,7 @@ export function workCards({ filterable = false, examples } = {}) {
   return cards.map(({ image, date, title, tags }, index) => {
     const classes = [!filterable && !examples && 'home-work-card', !image && 'works-text-only'].filter(Boolean);
     const lazy = !filterable || index >= 3 ? ' loading="lazy"' : '';
-    const media = image ? `<span class="works-media"><img class="works-photo" src="/static/works/${image}.webp" alt="" width="608" height="456"${lazy}><img class="works-photo works-photo-color" src="/static/works/color/${image}.webp" alt="" width="608" height="456"${lazy}></span>` : '';
+    const media = image ? `<span class="works-media"><img class="works-photo" src="/static/works/${image}.webp" alt="" width="608" height="456"${lazy}><img class="works-photo works-photo-color" src="/static/works/color/${image}.webp" alt="" width="608" height="456"${lazy}></span>` : '<span class="works-no-image">No Image</span>';
     return `<li${classes.length ? ` class="${classes.join(' ')}"` : ''}${filterable ? ` data-works-tags="${esc(tags.join(' '))}"` : ''}>
 ${media}<div class="works-caption" data-no-click-ink><time datetime="${date}">${date.replace('-', '.')}</time><${heading}>${esc(title)}</${heading}><p>${tags.map(tag => `<span>#${esc(tag)}</span>`).join('')}</p></div>
 </li>`;

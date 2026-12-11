@@ -55,6 +55,7 @@ test('public routes, Thoughts graph, links and media are rebuilt from the snapsh
   assert.match(await get('static/home-mobile-ru.svg'), /viewBox="36 176 234 325"/);
   await get('static/home-mobile-code.svg');
   await get('static/home-mobile-motion.js');
+  await get('static/home-handoff.js');
   assert.match(home, /class="home-update-curve"/);
   assert.match(home, /<time datetime="2026-12-07">2026\.12\.07<\/time>/);
   for (const weight of ['regular', 'medium']) {
@@ -118,6 +119,7 @@ test('public routes, Thoughts graph, links and media are rebuilt from the snapsh
   assert.equal(photos.length, 8);
   const withoutImage = works.match(/<li class="works-text-only"[^>]*>([^]*?)<\/li>/)?.[1] ?? '';
   assert.match(withoutImage, /Tascam DR07X コピー品制作/);
+  assert.match(withoutImage, /<span class="works-no-image">No Image<\/span>/);
   assert.doesNotMatch(withoutImage, /<img|works-media/);
   assert.match(works, /id="works-grid" role="list" data-work-frames/);
   assert.match(works, /src="\/static\/work-frames\.js"/);
