@@ -7,7 +7,7 @@ const target = 'publish/notes/Target.md';
 
 test('public WikiLinks keep aliases and heading fragments without linking unavailable targets', async () => {
   const documents = new Map([
-    [source, '# Source\n\n[[ Target # Section A | Public alias ]] [[Target#Absent|Broken anchor]] [[Private|Only an alias]]\n\n`[[Target]]`\n'],
+    [source, '# Source\n\n[[ Target # Section A | Public alias ]] [[Target#Absent|Broken anchor]] [[Private|Only an alias]] [[Private.md|Other alias]]\n\n`[[Target]]`\n\n![[missing.png]]\n'],
     [target, '# Target\n\n## Section A\n'],
   ]);
   const library = makeLibrary(documents.keys(), documents);
@@ -17,6 +17,7 @@ test('public WikiLinks keep aliases and heading fragments without linking unavai
   assert.match(rendered, /<code>\[\[Target\]\]<\/code>/);
   assert.doesNotMatch(rendered, /#h-absent|Private/);
   assert.deepEqual([...library.links.get(source)], [target]);
+  assert.deepEqual(library.docs.get(source).unpublishedLinks.map(({ title }) => title), ['Only an alias']);
 });
 
 test('public note embeds preserve source context and stop circular quotes', async () => {

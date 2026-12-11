@@ -10,7 +10,7 @@ import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
 import { unified } from 'unified';
 import { visit } from 'unist-util-visit';
-import { assetURL, docURL, imageType, isNote } from './public-paths.mjs';
+import { assetURL, docURL, imageType, isNote, isPublicDocument } from './public-paths.mjs';
 import { parseWikiLink, wikiPattern } from './wikilink.mjs';
 import { expandWikiEmbeds, wikiEmbedInParagraph } from './wiki-embed.mjs';
 
@@ -69,6 +69,7 @@ export function makeLibrary(names, documents) {
 
   function transform(tree, doc, edges) {
     const { id, source } = doc;
+    const unpublished = new Map();
     const definitions = new Map();
     visit(tree, 'definition', node => definitions.set(node.identifier, node));
     visit(tree, (node, i, parent) => {
@@ -102,7 +103,12 @@ export function makeLibrary(names, documents) {
           if (!link) continue;
           const { embed, file, anchor, alias } = link;
           const dest = file ? resolve(id, file, true) : id;
-          const label = alias?.trim() || (file ? basename(file) : anchor);
+          const label = alias || (file ? basename(file) : anchor);
+          if (file && !imageType(file) && (!dest || (isNote(dest) && !isPublicDocument(dest)))) {
+            // Only use the source's literal reference, never metadata from a private note.
+            const id = `unpublished:${file.replace(/\.md$/i, '').normalize('NFC')}`;
+            if (!unpublished.has(id)) unpublished.set(id, { id, title: label, target: dest, unpublished: true });
+          }
           const fragment = anchor && `h-${slug(anchor)}`;
           const tail = fragment ? `#${encodeURIComponent(fragment)}` : '';
           const missingHeading = fragment && headings.has(dest) && !headings.get(dest).has(fragment);
@@ -135,6 +141,7 @@ export function makeLibrary(names, documents) {
       else if (!file && anchor) node.url = `#h-${anchor}`;
       else if (!/^(https?:\/\/|mailto:)/i.test(node.url)) parent.children[i] = text(toString(node));
     });
+    doc.unpublishedLinks = [...unpublished.values()];
     return tree;
   }
 

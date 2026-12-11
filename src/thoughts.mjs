@@ -19,14 +19,25 @@ export function thoughtsContent(documents, links, rowActions) {
   const docs = [...documents].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
   if (!docs.length) return '<p class="muted">まだありません。</p>';
   const index = new Map(docs.map((doc, i) => [doc.id, i]));
+  const graphDocs = [...docs];
   const pairs = new Map();
-  for (const doc of docs) for (const target of links.get(doc.id) ?? []) {
-    const a = index.get(doc.id), b = index.get(target);
-    if (b === undefined || a === b) continue;
+  function addEdge(a, b) {
+    if (b === undefined || a === b) return;
     const pair = a < b ? [a, b] : [b, a];
     pairs.set(pair.join(' '), pair);
   }
-  const graph = connectionGraph(docs, [...pairs.values()], { list: true });
+  for (const [a, doc] of docs.entries()) {
+    for (const target of links.get(doc.id) ?? []) addEdge(a, index.get(target));
+    for (const link of doc.unpublishedLinks) {
+      if (index.has(link.target)) continue;
+      if (!index.has(link.id)) {
+        index.set(link.id, graphDocs.length);
+        graphDocs.push(link);
+      }
+      addEdge(a, index.get(link.id));
+    }
+  }
+  const graph = connectionGraph(graphDocs, [...pairs.values()], { list: true });
   const rows = docs.map((doc, i) => {
     const date = doc.date ? `<time datetime="${doc.date}">${doc.date.replaceAll('-', '.')}</time>` : '';
     return `<li><a data-blog-entry="${i}" href="${docURL(doc.id)}"><span class="blog-entry-date">${date}</span><span class="blog-entry-title">${esc(doc.title)}</span></a>${rowActions?.(doc, i) ?? ''}</li>`;

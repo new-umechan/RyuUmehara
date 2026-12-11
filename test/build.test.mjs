@@ -76,6 +76,9 @@ test('public routes, Thoughts graph, links and media are rebuilt from the snapsh
   assert.match(blog, /<time datetime="2026-12-07">2026\.12\.07<\/time>/);
   assert.match(blog, /class="connection-graph" data-force-graph viewBox="0 0 360 222"/);
   assert.match(blog, /src="\/static\/force-graph\.js"/);
+  assert.match(blog, /<g data-blog-node="\d+" data-node class="connection-node-unpublished[^" ]*" role="img" aria-label="別名（未公開）">/);
+  assert.match(blog, /class="connection-edge-unpublished"/);
+  assert.doesNotMatch(blog, /data-blog-entry="\d+"[^>]*>[^<]*別名|aria-label="未公開（未公開）"/);
   assert.match(blog, /data-blog-node="0" data-node href=/);
   assert.match(blog, /class="connection-node-hit"/);
   assert.doesNotMatch(blog, /connection-node-halo/);
@@ -98,6 +101,8 @@ test('public routes, Thoughts graph, links and media are rebuilt from the snapsh
   assert.match(rendered, /href="\/doc\/publish\/notes\/%E3%83%A1%E3%83%A2.md\//);
   assert.match(rendered, /class="wiki-link"/);
   assert.match(rendered, /class="wiki-link unavailable">別名<\/span>/);
+  assert.match(rendered, /<g data-node class="connection-node-unpublished" role="img" aria-label="別名（未公開）">/);
+  assert.doesNotMatch(rendered, /<a[^>]+aria-label="別名（未公開）"/);
   assert.doesNotMatch(rendered, /筆者の外部脳には存在しますが/);
   assert.match(rendered, /<hr>/);
   assert.match(rendered, /<em><strong>強調<\/strong><\/em>/);
@@ -158,11 +163,13 @@ test('public routes, Thoughts graph, links and media are rebuilt from the snapsh
   await buildSite({ snapshot, output });
   await assert.rejects(get('doc/' + note + '/index.html'), { code: 'ENOENT' });
   await assert.rejects(get('media/publish/assets/sample.png'), { code: 'ENOENT' });
-  assert.doesNotMatch(await get('articles/index.html'), /data-blog-edge="/);
+  const afterBlog = await get('articles/index.html');
+  assert.equal((afterBlog.match(/class="connection-edge-unpublished"/g) ?? []).length, 2);
+  assert.equal((afterBlog.match(/data-blog-entry=/g) ?? []).length, 1);
   const isolated = await get('doc/' + article + '/index.html');
-  assert.match(isolated, /class="connection-graph"[^>]+aria-label="この記事（関連メモなし）"/);
   assert.match(isolated, /class="is-current" data-node/);
-  assert.doesNotMatch(isolated, /data-edge=/);
+  assert.match(isolated, /<g data-node[^>]+aria-label="メモ（未公開）"/);
+  assert.doesNotMatch(isolated, /href="\/doc\/publish\/notes\//);
   await symlink(path.join(temp, 'private.md'), path.join(snapshot, 'publish/notes/linked.md'));
   await assert.rejects(buildSite({ snapshot, output }), /シンボリックリンク/);
   assert.match(await get('articles/index.html'), /記事/);
