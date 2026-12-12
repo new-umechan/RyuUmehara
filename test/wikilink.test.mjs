@@ -36,17 +36,17 @@ test('anonymous private and missing references share the existing unavailable st
 });
 
 test('named unavailable references display their names without resolving public homonyms', async () => {
-  const other = 'publish/notes/記号の消費.md';
-  const documents = new Map([[source, '# Source\n\n（未公開：記号の消費） （未公開：A%5FB%EF%BC%89）'], [other, '']]);
+  const other = 'publish/notes/架空の参照先.md';
+  const documents = new Map([[source, '# Source\n\n（未公開：架空の参照先） （未公開：A%5FB%EF%BC%89）'], [other, '']]);
   const library = makeLibrary(documents.keys(), documents);
   const doc = library.docs.get(source);
   const rendered = await renderDocument(doc, { reading: true });
-  assert.match(rendered, /<span class="wiki-link unavailable">記号の消費<\/span>/);
+  assert.match(rendered, /<span class="wiki-link unavailable">架空の参照先<\/span>/);
   assert.match(rendered, /<span class="wiki-link unavailable">A_B）<\/span>/);
   assert.doesNotMatch(rendered, /<a |%5F/);
   assert.equal(library.links.get(source).size, 0);
-  assert.deepEqual(doc.unpublishedLinks.map(link => link.title), ['記号の消費', 'A_B）']);
-  assert.match(thoughtsContent(library.docs.values(), library.links), /role="img" aria-label="記号の消費（未公開）"/);
+  assert.deepEqual(doc.unpublishedLinks.map(link => link.title), ['架空の参照先', 'A_B）']);
+  assert.match(thoughtsContent(library.docs.values(), library.links), /role="img" aria-label="架空の参照先（未公開）"/);
 });
 
 test('local note embeds preserve source context and stop circular quotes', async () => {
