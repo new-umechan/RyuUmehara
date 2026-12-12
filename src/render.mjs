@@ -21,14 +21,17 @@ const text = value => ({ type: 'text', value });
 
 // A date is optional; never infer one from the snapshot or filesystem timestamp.
 function writtenDate(frontmatter) {
-  const value = frontmatter?.value.match(/^date:[ \t]*(['"]?)(\d{4}-\d{2}-\d{2})\1[ \t]*(?:#[^\n]*)?$/m)?.[2];
-  if (!value) return;
-  const date = new Date(value + 'T00:00:00Z');
-  if (Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value) return value;
+  if (!frontmatter) return;
+  for (const pattern of [/^date:[ \t]*(['"]?)(\d{4}-\d{2}-\d{2})\1[ \t]*(?:#[^\n]*)?$/m, /^created:[ \t]*(['"]?)(\d{4}-\d{2}-\d{2})\1[ \t]*(?:#[^\n]*)?$/m]) {
+    const value = frontmatter.value.match(pattern)?.[2];
+    if (!value) continue;
+    const date = new Date(value + 'T00:00:00Z');
+    if (Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value) return value;
+  }
 }
 
 // Local authoring keeps vault-ID URLs; the static builder supplies public routes.
-export function makeLibrary(names, documents, { makeDocumentURL = () => docURL } = {}) {
+export function makeLibrary(names, documents, { makeDocumentURL = () => docURL, resolveLink, fallbackTitle = basename, fallbackDate } = {}) {
   const dirs = new Set(names);
   const short = new Map();
   const publicShort = new Map();
@@ -42,8 +45,8 @@ export function makeLibrary(names, documents, { makeDocumentURL = () => docURL }
   for (const [id, source] of documents) {
     const tree = parser.parse(source);
     const first = tree.children.find(node => node.type !== 'yaml');
-    const title = first?.type === 'heading' && first.depth === 1 ? toString(first) : basename(id);
-    const date = tree.children[0]?.type === 'yaml' ? writtenDate(tree.children[0]) : undefined;
+    const title = first?.type === 'heading' && first.depth === 1 ? toString(first) : fallbackTitle(id);
+    const date = (tree.children[0]?.type === 'yaml' ? writtenDate(tree.children[0]) : undefined) ?? fallbackDate?.(id);
     const ids = new Set();
     const slugger = new GithubSlugger();
     visit(tree, 'heading', node => {
@@ -59,6 +62,7 @@ export function makeLibrary(names, documents, { makeDocumentURL = () => docURL }
   const backlinks = new Map();
 
   function resolve(id, target, wiki) {
+    if (resolveLink) return resolveLink(id, target, wiki);
     let decoded;
     try { decoded = wiki ? target : decodeURIComponent(target); } catch { return; }
     if (decoded.startsWith('/') || /[\\\u0000]/.test(decoded)) return;

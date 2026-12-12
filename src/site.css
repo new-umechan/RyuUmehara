@@ -115,6 +115,16 @@ main.shell:has(.blog-title){padding-bottom:76px}
 .blog-list{grid-area:1/1;min-width:0}
 .blog-layout .blog-network{grid-area:1/2}
 .blog-mobile-heading{display:none}
+.thoughts-search{display:flex;align-items:center;gap:.5rem;min-height:38px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.thoughts-search[hidden],.blog-layout [hidden][data-blog-result]{display:none}
+.thoughts-search:focus-within{border-bottom-color:var(--accent)}
+.thoughts-search button{display:grid;place-items:center;min-height:38px;padding:0 .25rem;border:0;color:var(--soft);background:none;cursor:pointer}
+.thoughts-search:focus-within button{color:var(--green)}
+.thoughts-search input[type="search"]{flex:1;width:0;min-width:0;padding:.25rem 0;border:0;border-radius:0;background:none;color:var(--ink);font:1rem var(--sans)}
+.thoughts-search input[type="search"]:focus{outline:none}
+.thoughts-search input::placeholder,.thoughts-search [role="status"]{color:var(--soft)}
+.thoughts-search [role="status"]{font-size:.8rem;white-space:nowrap}
+@media(forced-colors:active){.thoughts-search input[type="search"]:focus{outline:1px solid Highlight}}
 .blog-entries{list-style:none;padding:0 0 0 2px;margin:0}
 .blog-entries a{position:relative;min-height:60px;padding:17px clamp(8px,3.125vw,40px) 18px 0;display:grid;grid-template-columns:clamp(72px,6.1vw,78px) minmax(0,1fr);align-items:start;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
 .blog-entry-date{font:400 13px/19px var(--sans);padding-top:4px;color:#6f5858;white-space:nowrap}

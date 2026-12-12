@@ -38,13 +38,13 @@ export function writingPage(library, local, options = {}) {
   // Only the local adapter opts into drafts and supplies editable-document rules.
   // Change the display title, not the underlying document, to mark drafts in
   // the list, quick previews, and connection graph.
-  const docs = authoring
-    ? sorted(authoring.documents ?? library.docs.values()).flatMap(doc => {
+  const docs = authoring?.documents ? sorted(authoring.documents) : authoring
+    ? sorted(library.docs.values()).flatMap(doc => {
       if (authoring.isDraft?.(doc.id)) return [{ ...doc, title: `下書き · ${doc.title}` }];
       return isPublicDocument(doc.id) ? [doc] : [];
     })
     : collection(library);
-  return layout(writing, '/articles/', `<div class="page-title blog-title"><h1>${writing}</h1>${authoring?.tools ?? '<p>僕はなかなかのメモ魔ですが、<br>その一部をお見せします。</p>'}</div>${thoughtsContent(docs, library.links, authoring?.rowActions, library.documentURL)}`, local, ['blog', 'force-graph'], false, options);
+  return layout(writing, '/articles/', `<div class="page-title blog-title"><h1>${writing}</h1>${authoring?.tools ?? '<p>僕はなかなかのメモ魔ですが、<br>その一部をお見せします。</p>'}</div>${thoughtsContent(docs, library.links, authoring?.rowActions, library.documentURL, authoring?.list)}`, local, ['blog', 'force-graph'], false, options);
 }
 
 export function publishReviewPage(body, local, options = {}) {
