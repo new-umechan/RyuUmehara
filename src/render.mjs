@@ -18,7 +18,12 @@ const basename = name => path.posix.basename(name).replace(/\.md$/i, '');
 const parser = unified().use(remarkParse).use(remarkGfm).use(remarkMath).use(remarkFrontmatter);
 export const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const text = value => ({ type: 'text', value });
-const noteReferencePattern = new RegExp(`${wikiPattern.source}|（(?:未公開|非公開メモ|参照先なし)）`, 'g');
+const noteReferencePattern = new RegExp(`${wikiPattern.source}|（(?:未公開(?::|：)[^）\\r\\n]+|未公開|非公開メモ|参照先なし)）`, 'g');
+function unavailableName(marker) {
+  const encoded = marker.match(/^（未公開[:：]([^）]+)）$/)?.[1];
+  if (!encoded) return '';
+  try { return decodeURIComponent(encoded); } catch { return encoded; }
+}
 const unavailable = label => ({ type: 'emphasis', children: [text(label)], data: { hName: 'span', hProperties: { className: ['wiki-link', 'unavailable'] } } });
 
 // A date is optional; never infer one from the snapshot or filesystem timestamp.
@@ -112,10 +117,12 @@ export function makeLibrary(names, documents, { makeDocumentURL = () => docURL, 
         for (const match of node.value.matchAll(noteReferencePattern)) {
           const raw = match[0];
           if (raw.startsWith('（')) {
-            // Anonymous published references must never be resolved as note titles.
-            const key = `unpublished:anonymous:${id}`;
-            if (!unpublished.has(key)) unpublished.set(key, { id: key, title: '未公開', unpublished: true });
-            next.push(text(node.value.slice(cursor, match.index)), unavailable('未公開'));
+            // A public display name is never an address or a second lookup.
+            const name = unavailableName(raw);
+            const key = name ? `unpublished:named:${JSON.stringify([id, name])}` : `unpublished:anonymous:${id}`;
+            const label = name || '未公開';
+            if (!unpublished.has(key)) unpublished.set(key, { id: key, title: label, unpublished: true });
+            next.push(text(node.value.slice(cursor, match.index)), unavailable(label));
             cursor = match.index + raw.length;
             continue;
           }

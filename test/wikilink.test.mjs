@@ -35,6 +35,20 @@ test('anonymous private and missing references share the existing unavailable st
   assert.equal(list.match(/class="connection-node-unpublished[^"]*" role="img" aria-label="未公開"/g)?.length, 1);
 });
 
+test('named unavailable references display their names without resolving public homonyms', async () => {
+  const other = 'publish/notes/記号の消費.md';
+  const documents = new Map([[source, '# Source\n\n（未公開：記号の消費） （未公開：A%5FB%EF%BC%89）'], [other, '']]);
+  const library = makeLibrary(documents.keys(), documents);
+  const doc = library.docs.get(source);
+  const rendered = await renderDocument(doc, { reading: true });
+  assert.match(rendered, /<span class="wiki-link unavailable">記号の消費<\/span>/);
+  assert.match(rendered, /<span class="wiki-link unavailable">A_B）<\/span>/);
+  assert.doesNotMatch(rendered, /<a |%5F/);
+  assert.equal(library.links.get(source).size, 0);
+  assert.deepEqual(doc.unpublishedLinks.map(link => link.title), ['記号の消費', 'A_B）']);
+  assert.match(thoughtsContent(library.docs.values(), library.links), /role="img" aria-label="記号の消費（未公開）"/);
+});
+
 test('local note embeds preserve source context and stop circular quotes', async () => {
   const documents = new Map([
     [source, '# Source\n\n## Section A\n\n![[Target#Section A|引用元]]\n\n![[Target]]\n\n![[Private|非公開引用]]\n\n`![[Target]]`\n\n![[image.png]]\n'],
