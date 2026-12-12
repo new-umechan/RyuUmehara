@@ -92,7 +92,7 @@ export async function documentPage(doc, library, local, options = {}) {
   const contents = await renderDocument(doc, { reading: true });
   const date = doc.date ? `<time class="article-cover-date" datetime="${doc.date}">${doc.date.replaceAll('-', '.')}</time>` : '';
   const meta = date || authoring ? `<div class="article-cover-meta"><div>${date}${authoring?.dateEditor ?? ''}</div>${authoring?.tools ?? ''}</div>` : '';
-  return layout(doc.title, '/articles/', `<div class="article-layout">${guide(doc, library)}<article class="reading"${authoring ? ' data-authoring' : ''}>
+  return layout(doc.title, '/articles/', `<div class="article-layout">${guide(doc, library, authoring?.isDraft)}<article class="reading"${authoring ? ' data-authoring' : ''}>
 <header class="article-cover"><img class="article-cover-art" src="${esc(assetBase)}/article-interference.svg" alt="" width="446" height="233"><h1 class="doc-title"${doc.headingId ? ` id="${esc(doc.headingId)}"` : ''}><span>${esc(doc.title)}</span></h1>${authoring?.titleEditor ?? ''}${meta}</header>
 <div id="reading-body"${authoring ? '' : ' class="prose"'} data-no-click-ink>${authoring ? `${authoring.notes ?? ''}<div class="prose" data-reading-content>${contents}</div>${authoring.editor}` : contents}</div>
 ${authoring ? '' : reactions(doc)}</article></div>`, local, ['reading', 'force-graph'], contents.includes('class="katex'), options);

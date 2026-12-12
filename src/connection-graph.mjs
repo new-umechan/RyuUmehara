@@ -34,7 +34,7 @@ export function connectionGraph(docs, edges, { current, list = false, documentUR
     const label = self ? 'この記事' : chars.length > 8 ? chars.slice(0, 8).join('') + '…' : title;
     const shape = `<circle class="connection-node-hit" cx="${x}" cy="${y}" r="9"/><circle class="connection-node-dot" cx="${x}" cy="${y}" r="${self ? 6 : 4}"/><text x="${x}" y="${y + (self ? 17 : -11)}" aria-hidden="true">${esc(label)}</text>`;
     if (self) return `<g class="is-current" data-node role="img" aria-label="この記事">${shape}</g>`;
-    const secondary = primary.has(index) ? '' : ' connection-node-secondary';
+    const secondary = list && !primary.has(index) ? ' connection-node-secondary' : '';
     const blog = list ? ` data-blog-node="${index}"` : '';
     if (unpublished) {
       const description = esc(`${title}（未公開）`);

@@ -31,9 +31,11 @@ function writtenDate(frontmatter) {
 export function makeLibrary(names, documents, { makeDocumentURL = () => docURL } = {}) {
   const dirs = new Set(names);
   const short = new Map();
+  const publicShort = new Map();
   for (const id of dirs) {
     const key = basename(id).normalize('NFC');
     short.set(key, short.has(key) ? null : id);
+    if (isPublicDocument(id)) publicShort.set(key, publicShort.has(key) ? null : id);
   }
   const docs = new Map();
   const headings = new Map();
@@ -60,13 +62,15 @@ export function makeLibrary(names, documents, { makeDocumentURL = () => docURL }
     let decoded;
     try { decoded = wiki ? target : decodeURIComponent(target); } catch { return; }
     if (decoded.startsWith('/') || /[\\\u0000]/.test(decoded)) return;
-    const candidates = [path.posix.join(path.posix.dirname(id), decoded)];
-    if (wiki) candidates.push(path.posix.normalize(decoded), `publish/${decoded}`);
-    for (const name of candidates) {
-      if (dirs.has(name)) return name;
-      if (wiki && dirs.has(`${name}.md`)) return `${name}.md`;
-    }
-    if (wiki && !decoded.includes('/')) return short.get(decoded.replace(/\.md$/i, '').normalize('NFC'));
+    const match = name => dirs.has(name) ? name : wiki && dirs.has(`${name}.md`) ? `${name}.md` : undefined;
+    const nearby = match(path.posix.join(path.posix.dirname(id), decoded));
+    if (nearby || !wiki) return nearby;
+    const bare = !decoded.includes('/');
+    const key = decoded.replace(/\.md$/i, '').normalize('NFC');
+    // A bare link from an editable note should agree with the public snapshot
+    // when there is a public match. Explicit paths still bypass this preference.
+    if (bare && /^(publish|drafts)\/(articles|notes)\//.test(id) && publicShort.has(key)) return publicShort.get(key);
+    return match(path.posix.normalize(decoded)) ?? match(`publish/${decoded}`) ?? (bare ? short.get(key) : undefined);
   }
 
   function transform(tree, doc, edges) {

@@ -1,6 +1,6 @@
 import { toString } from 'mdast-util-to-string';
 import { esc } from './render.mjs';
-import { isPublicDocument as editable } from './public-paths.mjs';
+import { isPublicDocument } from './public-paths.mjs';
 import { connectionGraph } from './connection-graph.mjs';
 
 export const reactions = doc => `<div data-discussion-term="${esc(doc.id)}" data-no-click-ink>
@@ -28,11 +28,41 @@ export function socialLinks(settings) {
   }).join('');
 }
 
-export function guide(doc, library) {
-  const related = [...new Set([...(library.links.get(doc.id) ?? []), ...(library.backlinks.get(doc.id) ?? []).map(d => d.id)])]
-    .filter(id => id !== doc.id && editable(id) && library.docs.has(id)).slice(0, 5);
-  const visible = [...related.map(id => library.docs.get(id)), ...doc.unpublishedLinks.filter(link => !related.includes(link.target))];
-  const graph = connectionGraph([doc, ...visible], visible.map((_, i) => [0, i + 1]), { current: doc.id, documentURL: library.documentURL });
+export function guide(doc, library, isDraft) {
+  const nodes = [doc];
+  const depth = [0];
+  const index = new Map([[doc.id, 0]]);
+  const neighbors = id => [...(library.links.get(id) ?? []), ...(library.backlinks.get(id) ?? []).map(d => d.id)];
+  for (const [i, { id }] of nodes.entries()) {
+    if (depth[i] === 2) break;
+    for (const target of neighbors(id)) {
+      if (index.has(target) || !(isPublicDocument(target) || isDraft?.(target)) || !library.docs.has(target)) continue;
+      index.set(target, nodes.length);
+      nodes.push(library.docs.get(target));
+      depth.push(depth[i] + 1);
+    }
+  }
+
+  const edges = new Map();
+  const addEdge = (a, b) => {
+    if (b === undefined || a === b) return;
+    const pair = a < b ? [a, b] : [b, a];
+    edges.set(pair.join(' '), pair);
+  };
+  for (const [i, node] of [...nodes].entries()) {
+    for (const target of library.links.get(node.id) ?? []) addEdge(i, index.get(target));
+    if (depth[i] === 2) continue;
+    // Unavailable references are leaf nodes; never expand private documents.
+    for (const link of node.unpublishedLinks) {
+      if (index.has(link.target)) continue;
+      if (!index.has(link.id)) {
+        index.set(link.id, nodes.length);
+        nodes.push(link);
+      }
+      addEdge(i, index.get(link.id));
+    }
+  }
+  const graph = connectionGraph(nodes, [...edges.values()], { current: doc.id, documentURL: library.documentURL });
   const headings = doc.renderTree.children.filter(n => n.type === 'heading' && n.depth <= 4 && n.data.hProperties.id !== doc.headingId);
   const toc = headings.length ? `<nav aria-label="目次"><ol>${headings.map(n => `<li class="toc-level-${n.depth}"><a href="#${esc(n.data.hProperties.id)}">${esc(toString(n))}</a></li>`).join('')}</ol></nav>` : '';
   return `<details class="article-guide" open><summary aria-label="右欄を開閉"></summary><div class="guide-content">${graph}${toc}</div></details>`;
