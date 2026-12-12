@@ -56,6 +56,47 @@ if (blog) {
     });
     updateDesktop();
   };
+  const search = blog.querySelector('[data-blog-search]');
+  if (search) {
+    const input = search.elements.q;
+    const status = search.querySelector('[role="status"]');
+    const empty = blog.querySelector('[data-blog-no-results]');
+    const graph = network.querySelector('[data-force-graph]');
+    const normalize = value => value.normalize('NFKC').toLowerCase();
+    const index = new Map([...blog.querySelector('[data-blog-search-text]').content.children]
+      .map(el => [el.dataset.index, normalize(el.textContent)]));
+    const hide = (el, hidden) => {
+      if (!el) return;
+      el.dataset.blogResult = '';
+      el.toggleAttribute('hidden', hidden);
+    };
+    function filter() {
+      const terms = normalize(input.value).trim().split(/\s+/).filter(Boolean);
+      const matching = new Set(entries.map(el => el.dataset.blogEntry).filter(id => terms.every(term => index.get(id)?.includes(term))));
+      const visible = new Set(matching);
+      // Keep a contextual edge to a non-entry node only when its entry matches.
+      for (const { ids: [a, b] } of edges) {
+        if (matching.has(a) && !index.has(b)) visible.add(b);
+        if (matching.has(b) && !index.has(a)) visible.add(a);
+      }
+      for (const entry of entries) hide(entry.closest('li'), !matching.has(entry.dataset.blogEntry));
+      for (const node of nodes) hide(node, terms.length > 0 && !visible.has(node.dataset.blogNode));
+      for (const { el, ids } of edges) hide(el, terms.length > 0 && !ids.every(id => visible.has(id)));
+      hide(graph, matching.size === 0);
+      hide(empty, matching.size !== 0);
+      status.textContent = terms.length ? `${matching.size}件` : '';
+      if ([hovered, focused, dragged].some(id => id !== undefined && !visible.has(id))) {
+        hovered = focused = dragged = undefined;
+        update();
+      }
+      scheduleDivider();
+    }
+    input.value = (new URL(location.href).searchParams.get('q') ?? '').slice(0, input.maxLength);
+    search.addEventListener('submit', event => { event.preventDefault(); filter(); input.focus(); });
+    input.addEventListener('input', filter);
+    filter();
+    search.hidden = false;
+  }
   wide.addEventListener('change', () => updateDesktop(true));
   addEventListener('scroll', scheduleDivider, { passive: true });
   addEventListener('resize', scheduleDivider);
