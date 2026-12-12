@@ -37,7 +37,7 @@ export function connectionGraph(docs, edges, { current, list = false, documentUR
     const secondary = list && !primary.has(index) ? ' connection-node-secondary' : '';
     const blog = list ? ` data-blog-node="${index}"` : '';
     if (unpublished) {
-      const description = esc(`${title}（未公開）`);
+      const description = esc(id.startsWith('unpublished:anonymous:') ? title : `${title}（未公開）`);
       return `<g${blog} data-node class="connection-node-unpublished${secondary}" role="img" aria-label="${description}"><title>${description}</title>${shape}</g>`;
     }
     return `<a${blog} data-node href="${documentURL(id)}" aria-label="${esc(title)}"${secondary ? ' class="' + secondary.trim() + '"' : ''}>${shape}</a>`;

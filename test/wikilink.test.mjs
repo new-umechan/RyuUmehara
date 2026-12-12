@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { makeLibrary, renderDocument } from '../src/render.mjs';
+import { thoughtsContent } from '../src/thoughts.mjs';
 
 const source = 'publish/articles/Source.md';
 const target = 'publish/notes/Target.md';
@@ -18,6 +19,20 @@ test('local WikiLinks keep aliases and heading fragments without linking unavail
   assert.doesNotMatch(rendered, /#h-absent|Private/);
   assert.deepEqual([...library.links.get(source)], [target]);
   assert.deepEqual(library.docs.get(source).unpublishedLinks.map(({ title }) => title), ['Only an alias']);
+});
+
+test('anonymous private and missing references share the existing unavailable style', async () => {
+  const other = 'publish/notes/未公開.md';
+  const documents = new Map([[source, '# Source\n\n前（参照先なし）中（非公開メモ）後（未公開）'], [other, '']]);
+  const library = makeLibrary(documents.keys(), documents);
+  const doc = library.docs.get(source);
+  const rendered = await renderDocument(doc, { reading: true });
+  assert.equal(rendered.match(/<span class="wiki-link unavailable">未公開<\/span>/g)?.length, 3);
+  assert.doesNotMatch(rendered, /<a |参照先なし|非公開メモ/);
+  assert.equal(library.links.get(source).size, 0);
+  assert.deepEqual(doc.unpublishedLinks.map(link => link.title), ['未公開']);
+  const list = thoughtsContent(library.docs.values(), library.links);
+  assert.equal(list.match(/class="connection-node-unpublished[^"]*" role="img" aria-label="未公開"/g)?.length, 1);
 });
 
 test('local note embeds preserve source context and stop circular quotes', async () => {

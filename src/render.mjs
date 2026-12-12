@@ -18,6 +18,8 @@ const basename = name => path.posix.basename(name).replace(/\.md$/i, '');
 const parser = unified().use(remarkParse).use(remarkGfm).use(remarkMath).use(remarkFrontmatter);
 export const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const text = value => ({ type: 'text', value });
+const noteReferencePattern = new RegExp(`${wikiPattern.source}|（(?:未公開|非公開メモ|参照先なし)）`, 'g');
+const unavailable = label => ({ type: 'emphasis', children: [text(label)], data: { hName: 'span', hProperties: { className: ['wiki-link', 'unavailable'] } } });
 
 // A date is optional; never infer one from the snapshot or filesystem timestamp.
 function writtenDate(frontmatter) {
@@ -107,8 +109,16 @@ export function makeLibrary(names, documents, { makeDocumentURL = () => docURL, 
       if (node.type === 'text' && !['link', 'linkReference'].includes(parent.type)) {
         const next = [];
         let cursor = 0;
-        for (const match of node.value.matchAll(wikiPattern)) {
+        for (const match of node.value.matchAll(noteReferencePattern)) {
           const raw = match[0];
+          if (raw.startsWith('（')) {
+            // Anonymous published references must never be resolved as note titles.
+            const key = `unpublished:anonymous:${id}`;
+            if (!unpublished.has(key)) unpublished.set(key, { id: key, title: '未公開', unpublished: true });
+            next.push(text(node.value.slice(cursor, match.index)), unavailable('未公開'));
+            cursor = match.index + raw.length;
+            continue;
+          }
           const link = parseWikiLink(raw);
           if (!link) continue;
           const { embed, file, anchor, alias } = link;
@@ -129,7 +139,7 @@ export function makeLibrary(names, documents, { makeDocumentURL = () => docURL, 
             if (dest !== id) edges.add(dest);
             next.push({ type: 'link', url: `${documentURL(dest)}${tail}`, children: [text(label)], data: { transformed: true, hProperties: { className: ['wiki-link'] } } });
           } else {
-            next.push({ type: 'emphasis', children: [text(label)], data: { hName: 'span', hProperties: { className: ['wiki-link', 'unavailable'] } } });
+            next.push(unavailable(label));
           }
           cursor = match.index + raw.length;
         }
