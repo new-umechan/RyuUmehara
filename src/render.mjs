@@ -176,7 +176,7 @@ export function makeLibrary(names, documents, { makeDocumentURL = () => docURL, 
     const edges = new Set();
     doc.renderTree = transform(structuredClone(doc.tree), doc, edges);
     visit(doc.renderTree, 'image', node => {
-      if (!node.url.startsWith('/media/publish/assets/')) return;
+      if (!node.url.startsWith('/media/publish/assets/') || /\.(mp4|webm)$/i.test(node.url)) return;
       doc.cover = node.url;
       return 'exit';
     });
@@ -219,6 +219,15 @@ function highlight() {
 const element = (tagName, children, properties = {}) => ({ type: 'element', tagName, properties, children });
 function readingMarkup() {
   return (tree, file) => {
+    // Markdown attachments use the same relative paths as images. Never
+    // turn a remote URL or arbitrary HTML into an active media element.
+    visit(tree, 'element', node => {
+      if (node.tagName !== 'img') return;
+      const { src, alt, title } = node.properties;
+      if (!/^\/media\/.+\.(mp4|webm)$/i.test(src)) return;
+      node.tagName = 'video';
+      node.properties = { src, controls: true, preload: 'metadata', playsInline: true, ariaLabel: alt || title || '動画', title };
+    });
     if (!file.data.reading) return;
     tree.children = tree.children.map(node => {
       if (node.tagName === 'pre') {
@@ -235,7 +244,7 @@ function readingMarkup() {
       }
       if (node.tagName !== 'p' || node.children.length !== 1) return node;
       const child = node.children[0];
-      if (child.tagName === 'img' && child.properties.title) {
+      if (['img', 'video'].includes(child.tagName) && child.properties.title) {
         const caption = child.properties.title;
         let captionNode = text(caption);
         if (/^https?:\/\/\S+$/i.test(caption)) {

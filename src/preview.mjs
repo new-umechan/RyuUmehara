@@ -1,3 +1,4 @@
+import { videoRange } from './video-range.mjs';
 import { createServer } from 'node:http';
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
@@ -52,9 +53,16 @@ async function serve(request, response, root, labs) {
     const file = direct.isDirectory() ? path.join(target, 'index.html') : target;
     const info = direct.isDirectory() ? await stat(file) : direct;
     if (!info.isFile()) { response.writeHead(404).end(); return; }
-    response.writeHead(200, { 'Content-Type': types[path.extname(file)] ?? imageType(file) ?? 'application/octet-stream', 'Content-Length': info.size });
+    const type = types[path.extname(file)] ?? imageType(file) ?? 'application/octet-stream';
+    const range = type.startsWith('video/') ? videoRange(request, response, info.size) : {};
+    if (!range) return;
+    response.writeHead(response.statusCode, { 'Content-Type': type, 'Content-Length': range.start === undefined ? info.size : range.end - range.start + 1 });
     if (request.method === 'HEAD') response.end();
-    else createReadStream(file).on('error', () => response.destroy()).pipe(response);
+    else {
+      const stream = createReadStream(file, range);
+      response.on('close', () => stream.destroy());
+      stream.on('error', () => response.destroy()).pipe(response);
+    }
   } catch { response.writeHead(404).end(); }
 }
 

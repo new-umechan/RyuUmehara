@@ -7,7 +7,7 @@ import { parseArgs } from 'node:util';
 
 const project = fileURLToPath(new URL('../', import.meta.url));
 const protectedNames = /^(?:\.obsidian|vault|snapshot|src|preview|_preview|node_modules|_worker\.js)$/i;
-const assetTypes = new Set('.html .css .js .svg .png .jpg .jpeg .webp .gif .avif .ico .woff .woff2 .ttf .otf'.split(' '));
+const assetTypes = new Set('.html .css .js .svg .png .jpg .jpeg .webp .gif .avif .mp4 .webm .ico .woff .woff2 .ttf .otf'.split(' '));
 const usage = `Usage: pnpm run deploy --name <worker> --input <static-output> [--account-id <id>] [--dry-run | --apply]
 
 Default: local dry-run (no Wrangler or authentication). Use --apply with an

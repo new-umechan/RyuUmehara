@@ -43,6 +43,8 @@ function detail(error) {
     ? line.slice(0, 240) : '';
 }
 
+import { missingPublishedPaths } from './publication-guard.mjs';
+
 // Git names and contents come only from the verified public checkout, never from the browser.
 function validPublicFile(name) {
   return name.split('/').every(part => part && !part.startsWith('.') && !/[\\\x00-\x1f\x7f]/.test(part)) &&
@@ -247,7 +249,17 @@ export function pagesPublisher({ root = project, run = defaultRun, pause = delay
         return generated;
       }, '本番用の静的ファイルが検証を通りませんでした。');
       return checked('コミット', async () => {
+        const prior = await tree(deployed);
+        const missing = missingPublishedPaths(prior.map(([name]) => name), artifact);
+        if (missing.length) {
+          throw new ReleaseError('削除防止', `公開済みのページ・添付ファイルが${missing.length}件消えるため、送信を中止しました。`,
+            '通常のVaultを開き、既存の公開URLと添付ファイルを維持してください。');
+        }
         await git(['add', '-A', '--', 'content/snapshot/publish'], source);
+        if (await text(['diff', '--cached', '--no-renames', '--diff-filter=D', '--name-only', '--', 'content/snapshot/publish'], source)) {
+          throw new ReleaseError('削除防止', '公開原稿・添付ファイルの削除を含むため、送信を中止しました。',
+            '通常のVaultに公開済みの原稿と添付ファイルを揃えてください。');
+        }
         if (await text(['diff', '--cached', '--name-only'], source)) await git(['commit', '-m', 'Publish approved chisen content'], source);
         const sourceCommit = await text(['rev-parse', 'HEAD'], source);
         return checkout(path.join(dir, 'pages'), pages, async pageRoot => {

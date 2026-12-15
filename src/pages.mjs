@@ -2,7 +2,7 @@ import { docURL, isPublicDocument } from './public-paths.mjs';
 import { esc, renderDocument } from './render.mjs';
 import { guide, reactions, socialLinks } from './reading-ui.mjs';
 import { homeHero } from './home-scroll.mjs';
-import { worksContent } from './works.mjs';
+import { isWork, worksContent } from './works.mjs';
 import { menu, writing } from './navigation.mjs';
 import { thoughtsContent } from './thoughts.mjs';
 import { homeContent } from './home-content.mjs';
@@ -43,8 +43,9 @@ export function writingPage(library, local, options = {}) {
       if (authoring.isDraft?.(doc.id)) return [{ ...doc, title: `下書き · ${doc.title}` }];
       return isPublicDocument(doc.id) ? [doc] : [];
     })
-    : collection(library);
-  return layout(writing, '/articles/', `<div class="page-title blog-title"><h1>${writing}</h1>${authoring?.tools ?? '<p>僕はなかなかのメモ魔ですが、<br>その一部をお見せします。</p>'}</div>${thoughtsContent(docs, library.links, authoring?.rowActions, library.documentURL, authoring?.list)}`, local, ['blog', 'force-graph'], false, options);
+    : collection(library).filter(doc => !isWork(doc));
+  const title = authoring?.works ? 'Works' : writing;
+  return layout(title, authoring?.works ? '/works/' : '/articles/', `<div class="page-title blog-title"><h1>${title}</h1>${authoring?.tools ?? '<p>僕はなかなかのメモ魔ですが、<br>その一部をお見せします。</p>'}</div>${thoughtsContent(docs, library.links, authoring?.rowActions, library.documentURL, authoring?.list)}`, local, ['blog', 'force-graph'], false, options);
 }
 
 export function publishReviewPage(body, local, options = {}) {
@@ -53,9 +54,10 @@ export function publishReviewPage(body, local, options = {}) {
 
 export const pagePaths = ['/', '/articles/', '/notes/', '/graph/', '/works/', '/about/'];
 export function page(url, library, local) {
-  if (url === '/') return layout('Home', url, homeContent(collection(library), library.documentURL), local, ['home-motion', 'home-works', 'work-frames']);
+  const works = () => collection(library).filter(isWork).map(doc => ({ doc, href: library.documentURL(doc.id) }));
+  if (url === '/') return layout('Home', url, homeContent(collection(library).filter(doc => !isWork(doc)), library.documentURL, works()), local, ['home-motion', 'home-works', 'work-frames']);
   if (url === '/articles/' || url === '/notes/') return writingPage(library, local);
-  if (url === '/works/') return layout('Works', url, worksContent(local.works), local, ['works', 'work-frames']);
+  if (url === '/works/') return layout('Works', url, worksContent(local.works, works()), local, ['works', 'work-frames']);
   if (url === '/about/') return layout('About', url, aboutContent(local), local, ['work-frames']);
   if (url === '/graph/') return layout('Graph', url, `<div class="page-title"><h1>Graph</h1></div>${graph(library)}`, local, ['force-graph']);
 }
@@ -92,7 +94,7 @@ export async function documentPage(doc, library, local, options = {}) {
   const contents = await renderDocument(doc, { reading: true });
   const date = doc.date ? `<time class="article-cover-date" datetime="${doc.date}">${doc.date.replaceAll('-', '.')}</time>` : '';
   const meta = date || authoring ? `<div class="article-cover-meta"><div>${date}${authoring?.dateEditor ?? ''}</div>${authoring?.tools ?? ''}</div>` : '';
-  return layout(doc.title, '/articles/', `<div class="article-layout">${guide(doc, library, authoring?.isDraft)}<article class="reading"${authoring ? ' data-authoring' : ''}>
+  return layout(doc.title, isWork(doc) ? '/works/' : '/articles/', `<div class="article-layout">${guide(doc, library, authoring?.isDraft)}<article class="reading"${authoring ? ' data-authoring' : ''}>
 <header class="article-cover"><img class="article-cover-art" src="${esc(assetBase)}/article-interference.svg" alt="" width="446" height="233"><h1 class="doc-title"${doc.headingId ? ` id="${esc(doc.headingId)}"` : ''}><span>${esc(doc.title)}</span></h1>${authoring?.titleEditor ?? ''}${meta}</header>
 <div id="reading-body"${authoring ? '' : ' class="prose"'} data-no-click-ink>${authoring ? `${authoring.notes ?? ''}<div class="prose" data-reading-content>${contents}</div>${authoring.editor}` : contents}</div>
 ${authoring ? '' : reactions(doc)}</article></div>`, local, ['reading', 'force-graph'], contents.includes('class="katex'), options);
