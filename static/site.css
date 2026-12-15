@@ -194,10 +194,11 @@ main.shell:has([data-works]){width:min(calc(100% - 2rem),992px);padding-bottom:c
 .works-filters button[aria-pressed="true"]::before{content:"";position:absolute;inset:1px 0 auto;height:28px;border:1px solid var(--soft);border-bottom:0;border-radius:4px 4px 0 0;pointer-events:none}
 .works-filters button[aria-pressed="true"]::after{content:"";position:absolute;inset:auto 0 3px;border-bottom:1px solid var(--paper);pointer-events:none}
 /* Figma Works tag_me: inactive labels are flat; only the selection joins the rule. */
-[data-works] .works-filters{display:grid;grid-template-columns:89fr 85fr 81fr 87fr 98fr;gap:0;width:min(100%,440px)}
+.works-filter-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+[data-works] .works-filters{display:flex;flex-wrap:nowrap;gap:0;width:max-content;max-width:none}
 [data-works] .works-filters[hidden]{display:none}
 /* Align the label with the visible outline, not the wider click target. */
-[data-works] .works-filters button{--tab-left:0px;--tab-right:12px;min-width:0;width:auto;margin:0;padding:7px var(--tab-right) 0 var(--tab-left);grid-template-columns:minmax(0,1fr);justify-items:center}
+[data-works] .works-filters button{--tab-left:0px;--tab-right:12px;flex:none;width:auto;margin:0;padding:7px calc(var(--tab-right) + 16px) 0 calc(var(--tab-left) + 16px);justify-items:center}
 [data-works] .works-filters button:first-child{--tab-right:19px}
 [data-works] .works-filters button:first-child span{position:relative;inset-inline-start:.65px}
 [data-works] .works-filters button:nth-child(2){--tab-left:7px}
@@ -210,16 +211,17 @@ main.shell:has([data-works]){width:min(calc(100% - 2rem),992px);padding-bottom:c
 .works-media{position:relative;display:block;border-radius:4px;overflow:hidden}
 .work-frame-defs{position:absolute;width:0;height:0;pointer-events:none}
 [data-work-frames] .works-photo{clip-path:var(--work-image-frame,none)}
+.works-photo-mono{filter:grayscale(1)}
 .works-photo-color{position:absolute;inset:0;height:100%;opacity:0;transition:opacity 240ms cubic-bezier(.2,.7,.3,1)}
-@media(hover:hover){.works-media:hover .works-photo-color{opacity:1}}
+@media(hover:hover){.works-media:hover .works-photo-color,.work-detail:hover .works-photo-color{opacity:1}}
+.work-detail:focus-visible .works-photo-color{opacity:1}
 .works-page .work-detail{display:block;color:inherit;text-decoration:none}
-.work-detail h2{color:var(--accent)}
 .work-detail:hover h2,.work-detail:focus-visible h2{text-decoration:underline}
 .works-caption{margin-top:16px;overflow-wrap:anywhere}
 .works-no-image{display:grid;place-items:center;width:100%;aspect-ratio:4/3;border:1px solid var(--line);border-radius:4px;color:var(--soft);font:400 .875rem/1.4 var(--sans);letter-spacing:.04em}
 .works-caption time{display:block;font:400 13px/17px var(--sans)}
 .works-caption :is(h2,h3){margin:0;font:400 18px/25px var(--sans)}
-.works-caption p{display:flex;flex-wrap:wrap;gap:0 14px;margin:8px 0 0;font:400 14px/19px var(--sans)}
+.works-caption p{display:flex;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;scrollbar-width:thin;gap:0 14px;margin:8px 0 0;font:400 14px/19px var(--sans)}
 .works-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
 .works-portfolio{margin:36px 0 0}
 
@@ -315,8 +317,8 @@ main.shell:has(.about-page){padding-bottom:clamp(50px,10vw,128px)}
   main.shell:has(.blog-title){padding-bottom:52px}
   [data-works] .page-title{margin-bottom:11px}
   [data-works] .works-grid{grid-template-columns:1fr;gap:32px}
-  [data-works] .works-filters{grid-template-columns:64fr 61fr 58fr 70fr 89fr;width:100%;margin-bottom:30px}
-  [data-works] .works-filters button:nth-child(n){--tab-left:0px;--tab-right:0px;width:auto;margin:0;padding-top:9.5px;font-size:clamp(12px,3.85vw,15px)}
+  [data-works] .works-filters{margin-bottom:30px}
+  [data-works] .works-filters button:nth-child(n){--tab-left:0px;--tab-right:0px;width:auto;margin:0;padding:9.5px clamp(5px,1.6vw,11px) 0;font-size:clamp(12px,3.4vw,15px)}
   [data-works] .works-filters button:first-child span{inset-inline-start:.5px}
   .about-page .page-title{margin-bottom:57px}
   .about-intro{grid-template-columns:minmax(0,1fr);gap:15px;justify-items:center;text-align:center;margin-bottom:62px}
